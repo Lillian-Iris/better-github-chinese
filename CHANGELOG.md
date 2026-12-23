@@ -35,6 +35,7 @@
 
 ### Changed
 
+- 减少导航后的英文闪现：`@run-at` 调整为 `document-end`，并将异步翻译调度从 30ms 定时器改为微任务（在浏览器绘制前完成翻译）。
 - 补充脚本元数据 `@homepageURL`、`@supportURL`、`@downloadURL`、`@updateURL`，并将 `@namespace` 更新为仓库地址，支持从 GitHub Raw 自动检查更新。
 - `@author` 署名为 `Lillian-Iris`。
 

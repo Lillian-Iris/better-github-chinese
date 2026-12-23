@@ -12,7 +12,7 @@
 // @copyright    页面词典数据：2016-2021 楼教主；2021-2026 沙漠之子（maboloshi/github-chinese）
 // @match        https://github.com/*
 // @match        https://gist.github.com/*
-// @run-at       document-idle
+// @run-at       document-end
 // @grant        none
 // @noframes
 // ==/UserScript==

@@ -12,7 +12,7 @@
 // @copyright    页面词典数据：2016-2021 楼教主；2021-2026 沙漠之子（maboloshi/github-chinese）
 // @match        https://github.com/*
 // @match        https://gist.github.com/*
-// @run-at       document-idle
+// @run-at       document-end
 // @grant        none
 // @noframes
 // ==/UserScript==
@@ -2727,7 +2727,7 @@
 
         const pendingNodes = new Set();
         const pendingAttrEls = new Set();
-        let flushTimer = 0;
+        let flushScheduled = false;
         let observer = null;
 
         function isInBody(node) {
@@ -2738,12 +2738,16 @@
           return document.body.contains(el);
         }
 
+        // 在微任务中批量翻译：DOM 变更与浏览器绘制之间执行，避免新页面先闪出英文帧
         function scheduleFlush() {
-          if (flushTimer) return;
-          flushTimer = window.setTimeout(() => {
-            flushTimer = 0;
+          if (flushScheduled) return;
+          flushScheduled = true;
+          const run = () => {
+            flushScheduled = false;
             flush();
-          }, 30);
+          };
+          if (typeof queueMicrotask === 'function') queueMicrotask(run);
+          else Promise.resolve().then(run);
         }
 
         function flush() {
