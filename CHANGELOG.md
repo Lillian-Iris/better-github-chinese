@@ -11,7 +11,7 @@
 ### Added
 
 - **GitHub 界面汉化脚本**（`better-github-chinese.user.js`）
-  - 内置 1,800+ 条通用界面词条。
+  - 内置 1,800+ 条通用界面词条，并补充 Pulse、Wiki、Releases、互动限制设置等页面词条。
   - 覆盖 123 个页面类型的页面词库，包括个人设置、仓库设置、组织设置与仓库“安全与质量”页面。
   - 支持文本节点及 `placeholder`、`aria-label`、`title`、按钮 `value` 的属性翻译。
   - 支持页面标签标题前缀翻译。

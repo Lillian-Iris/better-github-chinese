@@ -2023,6 +2023,29 @@
           "reporting": "报告",
           "repo": "仓库",
           "app": "应用",
+
+          // ---------- 代码托管页面补充（Pulse / Wiki / Releases / 设置等） ----------
+          "Create a new release": "创建新发行版",
+          "Active issues": "活跃议题",
+          "Active pull requests": "活跃拉取请求",
+          "Closed issues": "已关闭议题",
+          "Merged pull requests": "已合并拉取请求",
+          "New issues": "新建议题",
+          "Open pull requests": "开放的拉取请求",
+          "additions": "新增",
+          "deletions": "删除",
+          "files": "文件",
+          "Community standards": "社区准则",
+          "Create dependabot.yml": "创建 dependabot.yml",
+          "Create the first page": "创建第一页",
+          "Filter projects by state": "按状态筛选项目",
+          "Relevance": "相关性",
+          "Top committers": "提交者排行",
+          "Top committers. Interactive chart.": "提交者排行。交互式图表。",
+          "Enable interaction limit to existing users": "为现有用户启用互动限制",
+          "Enable interaction limit to prior contributors": "为以前的贡献者启用互动限制",
+          "Enable interaction limit to repository collaborators": "为仓库协作者启用互动限制",
+          "Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.": "Wiki 为你的仓库提供了一处空间，可用于规划项目路线图、展示当前状态，并共同完善软件文档。",
         });
     },
     5: function (module, exports, __require) {
@@ -2264,6 +2287,11 @@
           Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12
         };
         const MONTH_RE = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+        const FULL_MONTHS = {
+          January: 1, February: 2, March: 3, April: 4, May: 5, June: 6,
+          July: 7, August: 8, September: 9, October: 10, November: 11, December: 12
+        };
+        const FULL_MONTH_RE = '(January|February|March|April|May|June|July|August|September|October|November|December)';
         const RELATIVE_UNITS = {
           minute: '分钟', hour: '小时', day: '天', week: '周', month: '个月', year: '年'
         };
@@ -2409,6 +2437,11 @@
           // 日期时间 / 周历 / 时长 / 计数扩展（Insights、Actions、通知、安全日志等）
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4}), (\\d{1,2}):(\\d{2}) GMT([+-]\\d+)$'), (m, mon, day, year, hh, mm, tz) => formatFullDate(MONTHS[mon], day, year) + ' ' + hh + ':' + mm + ' GMT' + tz],
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2})\\s*[-–]\\s*' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, m1, d1, m2, d2, y) => y + '年' + MONTHS[m1] + '月' + parseInt(d1, 10) + '日 – ' + MONTHS[m2] + '月' + parseInt(d2, 10) + '日'],
+          [new RegExp('^' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, y) => formatFullDate(FULL_MONTHS[mon], day, y)],
+          [new RegExp('^' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})\\s*[-–]\\s*' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, m1, d1, y1, m2, d2, y2) => formatFullDate(FULL_MONTHS[m1], d1, y1) + ' – ' + formatFullDate(FULL_MONTHS[m2], d2, y2)],
+          [/^Commit ([0-9a-f]{7,40})$/i, '提交 $1'],
+          [/^Welcome to the (.+) wiki!$/i, (m, name) => '欢迎来到 ' + name + ' 的 Wiki！'],
+          [/^Wiki: ([^\s/]+\/[^\s/]+)$/, 'Wiki：$1'],
           [new RegExp('^' + MONTH_RE + ' (\\d{4})$'), (m, mon, year) => year + '年' + MONTHS[mon] + '月'],
           [/^This contribution was made on (.+)$/i, (m, rest) => '此贡献创建于 ' + (translateCore(rest) || rest)],
           [/^Added on (.+?) \| Last used (.+)$/i, (m, a, b) => '添加于 ' + (translateCore(a) || a) + ' | 上次使用' + (translateCore(b) || b)],
@@ -2463,11 +2496,12 @@
           [/^The chart has (\d+) ([XY]) axis displaying (.+?)\. Data ranges from (.+?) to (.+)\.$/, (m, n, axis, label, from, to) => '图表有 ' + n + ' 个 ' + axis + ' 轴，显示 ' + label + '。数据范围从 ' + from + ' 到 ' + to + '。'],
           [/^The chart has (\d+) ([XY]) axis displaying (.+?)\.$/, (m, n, axis, label) => '图表有 ' + n + ' 个 ' + axis + ' 轴，显示 ' + label + '。'],
           [/^Bar chart with (\d+) data series?\.$/, '条形图，含 $1 个数据系列。'],
+          [/^Bar chart with (\d+) bars?\.$/, '条形图，含 $1 个条形。'],
           [/^Line chart with (\d+) data points?\.$/, '折线图，含 $1 个数据点。'],
           [/^View as data table, (.+)$/, '以数据表形式查看，$1'],
           [/^Learn more about (.+?) \(opens in a new tab\)$/, '详细了解 $1（在新标签页中打开）'],
           [/^Learn more about (.+)$/, (m, rest) => '详细了解 ' + (translateCore(rest) || rest)],
-          [/^You own (.+) and are not a member of any organizations?\.$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
+          [/^You own (.+) and are not a member of any organizations?\.?$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
           [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1：$2']
         ];
 
