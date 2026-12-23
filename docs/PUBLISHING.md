@@ -67,11 +67,16 @@ git push origin v1.0.0
 
 ## 7. 后续版本（使用 GitHub Actions 自动发布）
 
-仓库已包含 `.github/workflows/release.yml`：推送 `v*` 标签后会自动执行测试、校验标签与版本号一致、从 `CHANGELOG.md` 提取当前版本段落作为发布说明，并创建 GitHub Release 同时上传 `better-github-chinese.user.js`。
+仓库已包含 `.github/workflows/release.yml`：推送 `v*` 标签或手动触发后，会自动执行测试、校验标签与版本号一致、从 `CHANGELOG.md` 提取当前版本段落作为发布说明，并创建 GitHub Release 同时上传 `better-github-chinese.user.js`。
+
+推荐流程（手动在 Actions 页面发布）：
 
 1. 修改 `package.json` 与 `src/header.js` 的 `@version` 为同一新版本号（如 `1.0.1`）。
 2. 在 `CHANGELOG.md` 顶部添加 `## [1.0.1] - YYYY-MM-DD` 段落。
 3. 运行 `npm run build && npm test`，提交并推送到 `main`。
-4. 打标签并推送标签，例如 `git tag v1.0.1 && git push origin v1.0.1`。
-5. 在仓库 **Actions → Release** 页面查看运行结果；成功后 **Releases** 页面会出现对应版本与脚本附件。
-6. 若 Release 已存在需要重发，再次运行工作流（或重推同名标签）会更新说明并覆盖附件，不会报错。
+4. 打开仓库 **Actions → Release → Run workflow**，分支选 `main`，在 `version` 输入框填写版本号 `1.0.1`（不带 `v` 也可），点击 **Run workflow**。
+5. 等待运行变绿后到 **Releases** 页面查看新版本与脚本附件；标签不存在时会自动在触发提交上创建 `v1.0.1`。
+
+也可以走命令行：`git tag v1.0.1 && git push origin v1.0.1`，推送标签会自动触发同一个工作流。
+
+6. 若 Release 已存在需要重发，再次运行工作流会更新说明并覆盖附件，不会报错。

@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '要发布的版本号（需与 package.json 一致，例如 1.0.0）'
+        required: true
+        default: '1.0.0'
+        type: string
 
 permissions:
   contents: write
@@ -21,12 +28,23 @@ jobs:
         with:
           node-version: 20
 
+      - name: Resolve tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            INPUT="${{ inputs.version }}"
+            TAG="v${INPUT#v}"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "将以标签 $TAG 发布"
+
       - name: Verify tag matches version
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
+          TAG_VERSION="${TAG#v}"
           VERSION="$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$VERSION" ]; then
-            echo "标签 ${GITHUB_REF_NAME} 与 package.json 版本 ${VERSION} 不一致，请先同步 package.json 与 src/header.js 的版本号。" >&2
+          if [ "$TAG_VERSION" != "$VERSION" ]; then
+            echo "标签 ${TAG} 与 package.json 版本 ${VERSION} 不一致，请先同步 package.json 与 src/header.js 的版本号。" >&2
             exit 1
           fi
 
@@ -59,12 +77,17 @@ jobs:
           else
             NOTES_ARGS=(--generate-notes)
           fi
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" "${NOTES_ARGS[@]}" --title "$GITHUB_REF_NAME"
-            gh release upload "$GITHUB_REF_NAME" better-github-chinese.user.js --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" better-github-chinese.user.js \
-              --title "$GITHUB_REF_NAME" \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" "${NOTES_ARGS[@]}" --title "$TAG"
+            gh release upload "$TAG" better-github-chinese.user.js --clobber
+          elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" better-github-chinese.user.js \
+              --title "$TAG" \
               "${NOTES_ARGS[@]}" \
               --verify-tag
+          else
+            gh release create "$TAG" better-github-chinese.user.js \
+              --title "$TAG" \
+              "${NOTES_ARGS[@]}" \
+              --target "$GITHUB_SHA"
           fi
