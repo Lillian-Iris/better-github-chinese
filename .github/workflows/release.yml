@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify tag matches version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "标签 ${GITHUB_REF_NAME} 与 package.json 版本 ${VERSION} 不一致，请先同步 package.json 与 src/header.js 的版本号。" >&2
+            exit 1
+          fi
+
+      - name: Run checks
+        run: npm test
+
+      - name: Build release notes
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const version = require('./package.json').version;
+          const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+          const start = changelog.indexOf(`## [${version}]`);
+          if (start < 0) {
+            fs.writeFileSync('release-notes.md', '');
+            process.exit(0);
+          }
+          let section = changelog.slice(start);
+          const next = section.slice(5).search(/\n## \[/);
+          if (next >= 0) section = section.slice(0, next + 5);
+          fs.writeFileSync('release-notes.md', section.trim() + '\n');
+          NODE
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s release-notes.md ]; then
+            NOTES_ARGS=(--notes-file release-notes.md)
+          else
+            NOTES_ARGS=(--generate-notes)
+          fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" "${NOTES_ARGS[@]}" --title "$GITHUB_REF_NAME"
+            gh release upload "$GITHUB_REF_NAME" better-github-chinese.user.js --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" better-github-chinese.user.js \
+              --title "$GITHUB_REF_NAME" \
+              "${NOTES_ARGS[@]}" \
+              --verify-tag
+          fi

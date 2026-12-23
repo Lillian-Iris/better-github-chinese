@@ -65,9 +65,13 @@ git push origin v1.0.0
 - [ ] 已确认 GPL-3.0 署名与许可证完整
 - [ ] 发布标签与 `package.json`、`src/header.js`、构建产物 `@version` 均为 `1.0.0`
 
-## 7. 后续版本
+## 7. 后续版本（使用 GitHub Actions 自动发布）
 
-1. 按语义化版本修改 `package.json` 与 `src/header.js` 的 `@version`。
-2. 运行 `npm run build` 更新产物。
-3. 在 `CHANGELOG.md` 顶部添加新版本记录，更新 README 中的“当前版本”。
-4. `npm test` 通过后提交、打标签（如 `v1.0.0`）并创建 Release。
+仓库已包含 `.github/workflows/release.yml`：推送 `v*` 标签后会自动执行测试、校验标签与版本号一致、从 `CHANGELOG.md` 提取当前版本段落作为发布说明，并创建 GitHub Release 同时上传 `better-github-chinese.user.js`。
+
+1. 修改 `package.json` 与 `src/header.js` 的 `@version` 为同一新版本号（如 `1.0.1`）。
+2. 在 `CHANGELOG.md` 顶部添加 `## [1.0.1] - YYYY-MM-DD` 段落。
+3. 运行 `npm run build && npm test`，提交并推送到 `main`。
+4. 打标签并推送标签，例如 `git tag v1.0.1 && git push origin v1.0.1`。
+5. 在仓库 **Actions → Release** 页面查看运行结果；成功后 **Releases** 页面会出现对应版本与脚本附件。
+6. 若 Release 已存在需要重发，再次运行工作流（或重推同名标签）会更新说明并覆盖附件，不会报错。
