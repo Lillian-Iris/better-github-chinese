@@ -1,6 +1,6 @@
 {
   "name": "better-github-chinese",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "将 GitHub 网页端界面动态汉化为简体中文的 Tampermonkey 用户脚本",
   "private": true,
   "license": "GPL-3.0-only",

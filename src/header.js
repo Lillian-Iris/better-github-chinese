@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         更好的 GitHub 汉化
 // @namespace    https://github.com/Lillian-Iris/better-github-chinese
-// @version      1.0.1
+// @version      1.1.0
 // @description  更好的 GitHub 汉化：将 GitHub 网页端界面文本动态替换为简体中文；含全部设置页与仓库安全与质量页的页面词库，不翻译代码、文件名、用户名等用户内容。
 // @author       Lillian-Iris
 // @license      GPL-3.0-only

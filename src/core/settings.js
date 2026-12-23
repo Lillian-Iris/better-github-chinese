@@ -192,6 +192,21 @@ const {
     return null;
   }
 
+  // SETTINGS_PUBLIC 收录的是 GitHub 全站通用的界面文案，不依赖当前是否在设置页。
+  // 通用词典没有命中时，可以在任意页面使用它补齐公共翻译。
+  function lookupPublicTranslation(text) {
+    const hasOwn = Object.prototype.hasOwnProperty;
+    if (hasOwn.call(SETTINGS_PUBLIC, text)) {
+      const value = SETTINGS_PUBLIC[text];
+      // 公共词库里有把孤立标点映射为空串的条目，不能在任意页面把标点删掉
+      return value ? value : null;
+    }
+
+    const lowerKey = text.toLowerCase();
+    const publicLower = SETTINGS_PUBLIC_LOWER.get(lowerKey);
+    return publicLower ? publicLower : null;
+  }
+
 function getActiveSettingsPage() {
   return activeSettingsPage;
 }
@@ -202,6 +217,8 @@ module.exports = {
   resolveSettingsPage,
   refreshSettingsPage,
   lookupSettingsTranslation,
+  lookupPublicTranslation,
   getActiveSettingsPage,
-  SETTINGS_COMMON_SIZE
+  SETTINGS_COMMON_SIZE,
+  RESERVED_ROOTS
 };

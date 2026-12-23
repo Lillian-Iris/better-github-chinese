@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         更好的 GitHub 汉化
 // @namespace    https://github.com/Lillian-Iris/better-github-chinese
-// @version      1.0.1
+// @version      1.1.0
 // @description  更好的 GitHub 汉化：将 GitHub 网页端界面文本动态替换为简体中文；含全部设置页与仓库安全与质量页的页面词库，不翻译代码、文件名、用户名等用户内容。
 // @author       Lillian-Iris
 // @license      GPL-3.0-only
@@ -123,7 +123,7 @@
     },
     3: function (module, exports, __require) {
       const DICT = __require(4);
-      const { lookupSettingsTranslation } = __require(5);
+      const { lookupSettingsTranslation, lookupPublicTranslation } = __require(5);
       const { createPatterns } = __require(7);
 
         const EXACT = new Map(Object.entries(DICT));
@@ -148,6 +148,12 @@
 
           const lower = LOWER.get(text.toLowerCase());
           if (lower !== undefined) return lower;
+
+          // 设置页公共词库里有很多 GitHub 全站通用的界面文案；
+          // 不在设置页时也应该可以用它们补齐翻译。
+          const publicText = lookupPublicTranslation(text);
+          if (publicText !== null && publicText !== text) return publicText;
+
           if (text.length <= MAX_REGEX_INPUT) {
             for (const [regex, replacement] of PATTERNS) {
               if (regex.test(text)) return text.replace(regex, replacement);
@@ -156,11 +162,27 @@
           return null;
         }
 
+        // 只做精确/小写查词，不套用正则模式；供标题等不应误伤用户内容的场景使用。
+        function translateExact(text) {
+          const contextual = lookupSettingsTranslation(text);
+          if (contextual !== null && contextual !== text) return contextual;
+
+          const direct = EXACT.get(text);
+          if (direct !== undefined) return direct;
+
+          const lower = LOWER.get(text.toLowerCase());
+          if (lower !== undefined) return lower;
+
+          const publicText = lookupPublicTranslation(text);
+          if (publicText !== null && publicText !== text) return publicText;
+          return null;
+        }
+
       PATTERNS = createPatterns(translateCore);
 
       const EXACT_SIZE = EXACT.size;
 
-      module.exports = { translateCore, EXACT_SIZE };
+      module.exports = { translateCore, translateExact, EXACT_SIZE };
     },
     4: function (module, exports, __require) {
       module.exports = Object.freeze({
@@ -2100,6 +2122,150 @@
           "React Native is a JavaScript mobile framework developed by Facebook.": "React Native 是 Facebook 开发的 JavaScript 移动应用框架。",
           "Scala is an object-oriented programming language.": "Scala 是一门面向对象编程语言。",
           "Automate your code review with style, quality, security, and test‑coverage checks when you need them.": "按需通过代码风格、质量、安全和测试覆盖率检查，让代码审查自动化。",
+          // ---------- 标题、文件视图、新建表单、搜索与动态菜单等界面文案 ----------
+          "Your drafts": "你的草稿",
+          "Waiting for review or checks": "等待审查或检查",
+          "Mentioning me": "提及我",
+          "View options": "查看选项",
+          "to search files": "搜索文件",
+          "Open in new tab": "在新标签页中打开",
+          "Copy URL": "复制 URL",
+          "Star this topic": "为此主题加星标",
+          "Sort:": "排序：",
+          "More repositories...": "更多仓库…",
+          "Symbol": "符号",
+          "Exclude archived": "排除已归档",
+          "Files with identical content are grouped together.": "内容相同的文件会归为一组。",
+          "Hide these extra files instead": "改为隐藏这些额外的文件",
+          "searching and filtering": "搜索和筛选",
+          "State": "状态",
+          "Close reason": "关闭原因",
+          "Has linked pull request": "有关联的拉取请求",
+          "Mentioned user": "提及的用户",
+          "Mentioned team": "提及的团队",
+          "Commenter": "评论者",
+          "Involved user": "参与的用户",
+          "Number of comments": "评论数",
+          "Number of interactions": "互动数",
+          "File metadata and controls": "文件元数据和操作控件",
+          "Original file line number": "原始文件行号",
+          "Diff line number": "差异行号",
+          "Diff line change": "差异行变更",
+          "File tree": "文件树",
+          "Browse files": "浏览文件",
+          "Filter files…": "筛选文件…",
+          "Filter files...": "筛选文件…",
+          "Search within code": "在代码中搜索",
+          "Some generated files are not rendered by default. Learn more about": "部分生成文件默认不会渲染。详细了解",
+          "customizing how changed files appear on GitHub.": "如何自定义更改文件在 GitHub 上的显示方式。",
+          "commit comments": "提交评论",
+          "Lock": "锁定",
+          "You're receiving notifications because you're subscribed to this thread.": "你已订阅此讨论串，因此会收到通知。",
+          "You’re receiving notifications because you’re subscribed to this thread.": "你已订阅此讨论串，因此会收到通知。",
+          "Yours": "你的",
+          "Tag menu": "标签菜单",
+          "Downloads": "下载",
+          "Source code": "源代码",
+          "Lockfile": "锁文件",
+          "Manually run": "手动运行",
+          "File Tree Navigation": "文件树导航",
+          "File view": "文件视图",
+          "file content": "文件内容",
+          "Collapse code section": "收起代码部分",
+          "Choose a different template": "选择其他模板",
+          "Markdown input: edit mode selected.": "Markdown 输入：已选择编辑模式。",
+          "Edit Assignees": "编辑负责人",
+          "No one -": "未指派 -",
+          "Edit Labels": "编辑标签",
+          "Edit Type": "编辑类型",
+          "Edit Projects": "编辑项目",
+          "Edit Milestone": "编辑里程碑",
+          "Please follow this repository's": "请遵循此仓库的",
+          "Please follow this repository’s": "请遵循此仓库的",
+          "contributing guidelines": "贡献指南",
+          "View mode": "查看模式",
+          "Formatting tools": "格式工具",
+          "Markdown value": "Markdown 内容",
+          "Create a new repository": "创建新仓库",
+          "Repositories contain a project's files and version history.": "仓库包含项目的文件和版本历史。",
+          "Repositories contain a project’s files and version history.": "仓库包含项目的文件和版本历史。",
+          "Have a project elsewhere?": "已有项目托管在其他地方？",
+          "Required fields are marked with an asterisk (*).": "必填字段以星号（*）标记。",
+          "Repository owner and name": "仓库所有者和名称",
+          "(required)": "（必填）",
+          "Great repository names are short and memorable. How about": "好的仓库名称应简短易记。不如试试",
+          "Choose visibility": "选择可见性",
+          "Choose who can see and commit to this repository": "选择谁可以查看此仓库并提交代码",
+          "READMEs can be used as longer descriptions.": "README 可用作更长的说明。",
+          "About READMEs": "关于 README",
+          "Add .gitignore": "添加 .gitignore",
+          ".gitignore tells git which files not to track.": ".gitignore 用于告诉 Git 哪些文件无需跟踪。",
+          "About ignoring files": "关于忽略文件",
+          "No .gitignore": "无 .gitignore",
+          "Licenses explain how others can use your code.": "许可证说明其他人可以如何使用你的代码。",
+          "About licenses": "关于许可证",
+          "Choose hash algorithm": "选择哈希算法",
+          "Create repository": "创建仓库",
+          "A more focused timeline": "更聚焦的时间线",
+          "Reacted by": "回应者",
+          "Mentioned in": "提及于",
+          "Load more mentions": "加载更多提及",
+          "removed": "移除了",
+          "closed this": "关闭了此",
+          "Created their first repository": "创建了第一个仓库",
+          "First repository": "第一个仓库",
+          "Seeing something unexpected? Take a look at the": "发现异常？请查看",
+          "This repository is public": "此仓库是公开的",
+          "Collapse": "收起",
+          "Search Gists": "搜索代码片段",
+          "All gists": "所有代码片段",
+          "Back to GitHub": "返回 GitHub",
+          "View GitHub Profile": "查看 GitHub 个人资料",
+          "You don’t have any gists yet.": "你还没有任何代码片段。",
+          "You don't have any gists yet.": "你还没有任何代码片段。",
+          "Your public gists will show up here on your profile.": "你的公开代码片段会显示在这里的个人资料中。",
+          "Create a gist": "创建代码片段",
+          "Gist Homepage": "代码片段主页",
+          "Create new gist": "新建代码片段",
+          "View profile and more": "查看个人资料及更多",
+          "Gist tab": "代码片段标签页",
+          "By repository": "按仓库",
+          "Your codespaces": "你的代码空间",
+          "Go to docs": "查看文档",
+          "Blank": "空白",
+          "Start with a blank canvas or import any packages you need.": "从空白环境开始，或导入所需的软件包。",
+          "A full-stack web application template written in C#.": "用 C# 编写的全栈 Web 应用模板。",
+          "No changes": "无更改",
+          "Open Branch views": "打开分支视图",
+          "Switch repository": "切换仓库",
+          "Attestations": "证明",
+          "Configuration": "配置",
+          "New branch": "新建分支",
+          "Add license": "添加许可证",
+          "Type question mark for help and tips.": "键入问号以获取帮助和提示。",
+          "as": "为",
+          "React with 👍": "用 👍 回应",
+          "React with 🎉": "用 🎉 回应",
+          "React with ❤️": "用 ❤️ 回应",
+          "As you": "当你",
+          ", star repositories to save them for later and they’ll show up here.": "，给仓库加星标即可保存，之后它们会显示在这里。",
+          ", star repositories to save them for later and they'll show up here.": "，给仓库加星标即可保存，之后它们会显示在这里。",
+          "committed": "提交于",
+          "That's everything we found for you, for now.": "目前就为你找到这些内容。",
+          "Learn how you can use GitHub Issues to plan and track your work.": "了解如何使用 GitHub Issues 规划和跟踪工作。",
+          "Restrict your search to the title by using the in:title qualifier.": "使用 in:title 限定符可将搜索范围限制在标题。",
+          "Hack on open source with us": "和我们一起参与开源",
+          "Discover the world of open source with Open Source Friday": "通过 Open Source Friday 探索开源世界",
+          "Text": "文本",
+          "Choose how Git identifies objects in this repository. This cannot be changed after creation.": "选择 Git 在此仓库中识别对象的方式。创建后无法更改。",
+          "Social account": "社交账号",
+          "locked": "已锁定",
+          "and limited conversation to collaborators": "并将对话限制为仅协作者可参与",
+          "added a commit that references this issue": "添加了引用此议题的提交",
+          "This conversation has been locked and limited to collaborators.": "此对话已锁定，仅限协作者参与。",
+          "You're not receiving notifications from this thread.": "你没有接收此讨论串的通知。",
+          "You’re not receiving notifications from this thread.": "你没有接收此讨论串的通知。",
+
         });
     },
     5: function (module, exports, __require) {
@@ -2297,6 +2463,21 @@
           return null;
         }
 
+        // SETTINGS_PUBLIC 收录的是 GitHub 全站通用的界面文案，不依赖当前是否在设置页。
+        // 通用词典没有命中时，可以在任意页面使用它补齐公共翻译。
+        function lookupPublicTranslation(text) {
+          const hasOwn = Object.prototype.hasOwnProperty;
+          if (hasOwn.call(SETTINGS_PUBLIC, text)) {
+            const value = SETTINGS_PUBLIC[text];
+            // 公共词库里有把孤立标点映射为空串的条目，不能在任意页面把标点删掉
+            return value ? value : null;
+          }
+
+          const lowerKey = text.toLowerCase();
+          const publicLower = SETTINGS_PUBLIC_LOWER.get(lowerKey);
+          return publicLower ? publicLower : null;
+        }
+
       function getActiveSettingsPage() {
         return activeSettingsPage;
       }
@@ -2307,8 +2488,10 @@
         resolveSettingsPage,
         refreshSettingsPage,
         lookupSettingsTranslation,
+        lookupPublicTranslation,
         getActiveSettingsPage,
-        SETTINGS_COMMON_SIZE
+        SETTINGS_COMMON_SIZE,
+        RESERVED_ROOTS
       };
     },
     6: function (module, exports, __require) {
@@ -2378,6 +2561,12 @@
           return formatFullDate(monthNumber(mon), day, year) + ' ' + hh + ':' + minute + ' UTC';
         }
 
+        function formatClock(hour, minute, ampm) {
+          let h = parseInt(hour, 10) % 12;
+          if (ampm.toUpperCase() === 'PM') h += 12;
+          return String(h).padStart(2, '0') + ':' + minute;
+        }
+
         function formatCompactNumber(numText, suffix, plus) {
           const num = parseFloat(numText.replace(/,/g, ''));
           if (!isFinite(num)) return null;
@@ -2401,6 +2590,11 @@
         }
 
       function createPatterns(translateCore) {
+        function localizeWithPrefix(prefix, rest) {
+          const zh = translateCore(rest) || rest;
+          return /^[\u4e00-\u9fff]/.test(zh) ? prefix + zh : prefix + ' ' + zh;
+        }
+
         function localizeSortField(field) {
           return translateCore(field) || field;
         }
@@ -2437,6 +2631,15 @@
           [/^([\d,]+)\s+items?$/i, '$1 项'],
           [/^([\d,]+\+?)\s+workflow runs?$/i, '$1 次工作流运行'],
           [/^([\d,.]+)([kMB]?)(\+?)\s+results?$/i, (m, n, s, plus) => formatCountPhrase(n, s, plus, '条结果')],
+          [/^([\d,.]+)([kMB])\s+files?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个文件')],
+          [/^Updated: (.+)$/i, (m, rest) => '更新于：' + (translateCore(rest) || rest)],
+          [/^Updated on (.+)$/i, (m, rest) => '更新于：' + (translateCore(rest) || rest)],
+          [/^Here are ([\d,]+) public repositories matching this topic\.\.\.$/i, (m, n) => '共有 ' + n + ' 个符合此主题的公开仓库…'],
+          [/^Show (\d+) more matches?$/i, '再显示 $1 条匹配结果'],
+          [/^Copy to clipboard digest for (.+)$/i, '复制 $1 的摘要到剪贴板'],
+          [/^Diff for: (.+)$/, '差异：$1'],
+          [/^Lines changed: (\d+) additions? & (\d+) deletions?$/i, '更改行数：新增 $1 行，删除 $2 行'],
+          [/^([\d,]+) lines \(([\d,]+) loc\) · (.+)$/i, '$1 行（$2 行代码）· $3'],
 
           // 分页、排序、筛选
           [/^Page (\d+)(\.\.\.|…)?$/, '第 $1 页$2'],
@@ -2448,6 +2651,7 @@
           // 日期与相对时间（GitHub 的 relative-time 文本节点）
           [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
           [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
+          [/^on (.*\d+月\d+日.*)$/, '于 $1'],
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
           [/^(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago$/i, (m, n, unit) => formatRelative(parseInt(n, 10), unit)],
@@ -2468,7 +2672,26 @@
           [/^(\d+) linked issues? for pull request (.+)$/i, '$1 个关联议题：$2'],
           [/^([\d,]+) users? starred this repository$/i, '$1 位用户星标了此仓库'],
           [/^Repository menu: (.+)$/i, '仓库菜单：$1'],
+          [/^View (@?.+?)[’']s profile$/, '查看 $1 的个人资料'],
           [/^@?(.+?)[’']s profile$/i, '$1 的个人资料'],
+          [/^React with (.+)$/, '用 $1 回应'],
+          [/^Status checks: (.+)$/, (m, rest) => '状态检查：' + (translateCore(rest) || rest)],
+          [/^Use suggested repository name (.+)$/, '使用建议的仓库名称 $1'],
+          [/^Choose visibility: (.+)$/, (m, rest) => '选择可见性：' + (translateCore(rest) || rest)],
+          [/^Choose hash algorithm: (.+)$/, '选择哈希算法：$1'],
+          [/^Preview: (.+) repository preview options$/, '预览：$1 仓库预览选项'],
+          [/^(.+), Owner \(Required\)$/, '$1，所有者（必填）'],
+          [/^commits by (.+)$/, '由 $1 提交'],
+          [/^Mentioned in (.+)$/, (m, rest) => '提及于：' + (translateCore(rest) || rest)],
+          [/^(\d+) merged pull requests?, (\d+) issues? and (\d+) commits?$/i, (m, pr, issues, commits) => pr + ' 个已合并的拉取请求、' + issues + ' 个议题和 ' + commits + ' 次提交'],
+          [/^, mentioned by (.+)$/, '，由 $1 提及'],
+          [/^, added by (.+)$/, '，由 $1 添加'],
+          [/^from ([^\s]+\/[^\s]+)$/, '来自 $1'],
+          [/^and (\d+) more$/, '以及另外 $1 个'],
+          [/^Referenced by (\d+) commits?$/, '被 $1 次提交引用'],
+          [/^, (\d+)% complete$/, '，已完成 $1%'],
+          [/^Actions for (.+?)[’']s comment, (.+)$/i, (m, name, rest) => '针对 ' + name + ' 评论的操作，' + (translateCore(rest) || rest)],
+          [/^(\d{1,2}):(\d{2}) (AM|PM) on ([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, (m, hh, mm, ampm, mon, day, year) => formatFullDate(FULL_MONTHS[mon], day, year) + ' ' + formatClock(hh, mm, ampm)],
           [/^This user has previously committed to the (.+) repository\.$/i, '此用户此前曾向 $1 仓库提交过代码。'],
           [/^This user is a member of the (.+) organization\.$/i, '此用户是 $1 组织的成员。'],
           [/^wants to merge (\d+) commits? into$/i, '希望将 $1 个提交合并到'],
@@ -2479,8 +2702,8 @@
 
           // 属性中的动态文案
           [/^([A-Z][A-Za-z0-9+#.\- ]*) language$/, '$1 语言'],
-          [/^([A-Za-z0-9._/-]+) branch$/, '$1 分支'],
-          [/^(?!View\b|No\b|Other\b|The\b|This\b|A\b)([A-Za-z0-9][A-Za-z0-9.+-]*) license$/, '$1 许可证'],
+          [/^(?!New\b|Add\b|Create\b|Delete\b|Rename\b|Switch\b|View\b|Choose\b|Select\b|Filter\b|Search\b|Find\b|Compare\b|Target\b|Base\b|Head\b|Default\b|Current\b)([A-Za-z0-9._/-]+) branch$/i, '$1 分支'],
+          [/^(?!Add\b|New\b|Create\b|Delete\b|Choose\b|Select\b|Edit\b|Remove\b|Update\b|Manage\b|View\b|No\b|Other\b|The\b|This\b|A\b|License\b)([A-Za-z0-9][A-Za-z0-9.+-]*) license$/i, '$1 许可证'],
           [/^Security: ([^\s/]+\/[^\s/]+)$/, '安全：$1'],
           [/^Filter advisories: (.+)$/i, '筛选安全公告：$1'],
           [/^Severity: (critical|high|moderate|low)$/i, (m, level) => {
@@ -2525,6 +2748,13 @@
           [/^Usage for (.+)\.$/, (m, rest) => '用量：' + (translateCore(rest) || rest) + '。'],
           [/^Contribution activity in (\d{4}), (\d+) of (\d+)$/, '$1 年贡献活动（$2/$3）'],
           [/^Created (\d+) repositor(?:y|ies)$/i, '创建了 $1 个仓库'],
+          [/^Created ([\d,]+) commits? in (\d+) repositor(?:y|ies)$/i, (m, commits, repos) => '在 ' + repos + ' 个仓库中创建了 ' + commits + ' 次提交'],
+          [/^Created (\d+) other repositor(?:y|ies)$/i, '又创建了 $1 个仓库'],
+          [/^(\d+)% of commits in ([A-Z][a-z]+) were made to (.+)$/, (m, percent, month, repo) => (FULL_MONTHS[month] ? FULL_MONTHS[month] + '月' : month) + '的提交中有 ' + percent + '% 提交至 ' + repo],
+          [/^Owned by (.+)$/, '所有者：$1'],
+          [/^Last used about (.+)$/i, (m, rest) => '上次使用：' + (translateCore(rest) || rest)],
+          [/^Current scope: (.+)\.$/, '当前范围：$1。'],
+          [/^(\d+)-core • (\d+)GB RAM • (\d+)GB$/, (m, cores, ram, disk) => cores + ' 核 · ' + ram + 'GB 内存 · ' + disk + 'GB 存储'],
           [/^Good (morning|afternoon|evening), (.+)!$/, (m, part, name) => {
             const map = { morning: '早上好', afternoon: '下午好', evening: '晚上好' };
             return (map[part.toLowerCase()] || '你好') + '，' + name + '！';
@@ -2560,8 +2790,8 @@
           [/^Bar chart with (\d+) bars?\.$/, '条形图，含 $1 个条形。'],
           [/^Line chart with (\d+) data points?\.$/, '折线图，含 $1 个数据点。'],
           [/^View as data table, (.+)$/, '以数据表形式查看，$1'],
-          [/^Learn more about (.+?) \(opens in a new tab\)$/, '详细了解 $1（在新标签页中打开）'],
-          [/^Learn more about (.+)$/, (m, rest) => '详细了解 ' + (translateCore(rest) || rest)],
+          [/^Learn more about (.+?) \(opens in a new tab\)$/, (m, rest) => localizeWithPrefix('详细了解', rest) + '（在新标签页中打开）'],
+          [/^Learn more about (.+)$/, (m, rest) => localizeWithPrefix('详细了解', rest)],
           [/^You own (.+) and are not a member of any organizations?\.?$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
           [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1：$2']
         ];
@@ -2583,7 +2813,50 @@
           [/^Discussions · (.+)$/, '讨论 · $1'],
           [/^Packages · (.+)$/, '软件包 · $1'],
           [/^Search · (.+)$/, '搜索 · $1'],
-          [/^Notifications$/, '通知']
+          [/^Notifications$/, '通知'],
+          [/^Pull requests$/, '拉取请求'],
+          [/^Issues$/, '议题'],
+          [/^Inbox · Pull requests$/, '收件箱 · 拉取请求'],
+          [/^Assigned to me · Issues$/, '指派给我 · 议题'],
+          [/^Explore GitHub$/, '探索 GitHub'],
+          [/^Trending\s+repositories on GitHub today$/i, '今日 GitHub 热门仓库'],
+          [/^(.+) · GitHub Topics$/i, '$1 · GitHub 主题'],
+          [/^Marketplace · Tools to improve your workflow$/, '市场 · 改善工作流的工具'],
+          [/^Page not found · GitHub$/, '未找到页面 · GitHub'],
+          [/^Repository search results$/, '仓库搜索结果'],
+          [/^Issue search results$/, '议题搜索结果'],
+          [/^Code search results$/, '代码搜索结果'],
+          [/^All workflows$/i, '所有工作流'],
+          [/^All Workflow Runs$/i, '所有工作流运行'],
+          [/^Overview · (.+)$/, '概览 · $1'],
+          [/^Commits · (.+)$/, '提交 · $1'],
+          [/^Branches · (.+)$/, '分支 · $1'],
+          [/^Tags · (.+)$/, '标签 · $1'],
+          [/^Releases · (.+)$/, '发行版 · $1'],
+          [/^Pulse · (.+)$/, '动态 · $1'],
+          [/^Graphs · (.+)$/, '图表 · $1'],
+          [/^Network · (.+)$/, '网络 · $1'],
+          [/^Compare · (.+)$/, '比较 · $1'],
+          [/^Code · (.+)$/, '代码 · $1'],
+          [/^Community · (.+)$/, '社区 · $1'],
+          [/^Forks · (.+)$/, 'Fork · $1'],
+          [/^Stars · (.+)$/, '星标 · $1'],
+          [/^Watchers · (.+)$/, '关注者 · $1'],
+          [/^Wiki · (.+)$/, 'Wiki · $1'],
+          [/^(.+) · Issue #(\d+) · (.+)$/, '$1 · 议题 #$2 · $3'],
+          [/^(.+) · Pull Request #(\d+) · (.+)$/, '$1 · 拉取请求 #$2 · $3'],
+          [/^(.+\.\S+) at ([^\s·]+) · (.+)$/, '$1（$2）· $3'],
+          [/^(.+?)[’']s gists$/, '$1 的代码片段'],
+          [/^New pull request$/, '新建拉取请求'],
+          [/^New issue$/, '新建议题'],
+          [/^New repository$/, '新建仓库'],
+          [/^Codespaces$/, '代码空间'],
+          [/^Your profile$/, '你的个人资料'],
+          [/^Appearance$/, '外观'],
+          [/^Notification Settings$/, '通知设置'],
+          [/^Email settings$/, '电子邮件设置'],
+          [/^Your Repositories$/, '你的仓库'],
+          [/^Your Stars$/, '你的星标']
         ];
 
       module.exports = { createPatterns, TITLE_PATTERNS };
@@ -2632,9 +2905,13 @@
       module.exports = { processNode };
     },
     9: function (module, exports, __require) {
+      const { RESERVED_ROOTS } = __require(5);
+
         const SKIP_SELECTOR = [
           'script', 'style', 'noscript', 'template',
-          'svg', 'math', 'canvas', 'iframe', 'object', 'embed', 'video', 'audio',
+          // 只跳过图标内部路径等非文案节点；<svg> 的 aria-label/title 和 <title> 文案仍可翻译
+          'svg > *:not(title)', 'svg text',
+          'math', 'canvas', 'iframe', 'object', 'embed', 'video', 'audio',
           'code', 'pre', 'kbd', 'samp', 'var',
           '[contenteditable="true"]', '[contenteditable=""]',
           '[translate="no"]', '.notranslate', '[data-zh-skip]',
@@ -2652,7 +2929,9 @@
           '.commit-title', '.commit-desc', '.commit-message', '.js-commit-message',
           '.repo-description', '[itemprop="description"]', '[itemprop="name"]',
           // 文件列表、文件名、分支名
-          '.react-directory-row', '.js-navigation-open', '.final-path',
+          // 文件列表只跳过文件名与提交信息；日期、目录/文件类型等界面文案需要翻译
+          '.react-directory-filename-column', '.react-directory-commit-message',
+          '.js-navigation-open', '.final-path',
           '.branch-name', '.commit-ref', '.css-truncate-target',
           // 用户名、头像链接、个人资料名称
           'a.author', 'a[rel="author"]', '.commit-author', '.user-mention', '.js-user-link',
@@ -2661,7 +2940,7 @@
           // 用户自定义标签 / 主题
           '.IssueLabel', '.topic-tag',
           // ----- GitHub 新版 React / Primer 界面（类名带 CSS Modules 哈希，用包含匹配） -----
-          'p[class*="description__"]', '[class*="websiteLink"]', '[class*="contextCrumb"]',
+          'p[class*="description__"]', '[class*="websiteLink"]',
           '[class*="RefSelectorText"]', '[class*="IssueLabelToken"]', '[class*="IssueTypeToken"]',
           '[class*="tokenText"]', '[class*="labelDescriptionTooltip"]', '[class*="markdownTitle"]',
           '[class*="authorLoginLink"]', '[class*="authorLink"]', '[class*="filterLink"]',
@@ -2675,17 +2954,40 @@
           'a[href*="/actions/workflows/"]', 'a[href*="/actions/runs/"]'
         ].join(',');
 
+        // 面包屑里既有界面标题（Settings / Notifications / Explore），也有用户名和仓库名。
+        // 只跳过路径首段不是 GitHub 保留路径的面包屑，避免误翻译用户名/仓库名。
+        function isUserBreadcrumb(el) {
+          const crumb = el.closest('[class*="contextCrumb"]');
+          if (!crumb) return false;
+          const anchor = crumb.closest('a[href]') || crumb.querySelector('a[href]');
+          if (!anchor) return false;
+          const href = anchor.getAttribute('href') || '';
+          if (!href || href === '#') return false;
+          let pathname = href;
+          try {
+            pathname = new URL(href, 'https://github.com').pathname;
+          } catch (err) {
+            return false;
+          }
+          const first = pathname.split('/').filter(Boolean)[0];
+          if (!first) return false;
+          return !RESERVED_ROOTS.has(first.toLowerCase());
+        }
+
         function closestSkip(el) {
           if (!el || el.nodeType !== 1) return null;
           if (el.matches(SKIP_SELECTOR)) return el;
-          return el.closest(SKIP_SELECTOR);
+          const skipped = el.closest(SKIP_SELECTOR);
+          if (skipped) return skipped;
+          if (isUserBreadcrumb(el)) return el.closest('[class*="contextCrumb"]');
+          return null;
         }
 
         function shouldSkipText(node) {
           const parent = node.parentElement;
           if (!parent) return true;
           if (parent.closest('textarea')) return true;
-          return !!parent.closest(SKIP_SELECTOR);
+          return !!closestSkip(parent);
         }
 
       module.exports = { SKIP_SELECTOR, closestSkip, shouldSkipText };
@@ -2697,6 +2999,7 @@
 
         const ATTR_NAMES = ['placeholder', 'aria-label', 'title', 'value'];
         const searchTriggers = new WeakSet(); // aria-label 含 "type / to search" 的搜索触发按钮
+        const CJK_CHAR = /[\u4e00-\u9fff]/;
 
         // =========================================================================
         // 4. 文本节点 / 属性替换
@@ -2739,6 +3042,39 @@
           return !!(next && next.nodeType === 3 && /^[\w./-]+,\s/.test(next.nodeValue || ''));
         }
 
+        // 判断文本节点后面的相邻内容在翻译后是否以中文开头。
+        // 用于把 “As you <a>探索 GitHub</a>” 这类拼接句里的英文空格去掉。
+        function nextStartsWithCjk(node) {
+          let sib = node.nextSibling;
+          while (sib) {
+            if (sib.nodeType === 3) {
+              const raw = (sib.nodeValue || '').trim();
+              if (!raw) {
+                sib = sib.nextSibling;
+                continue;
+              }
+              if (CJK_CHAR.test(raw.charAt(0))) return true;
+              if (raw.length <= 80) {
+                const translated = translateCore(raw);
+                if (translated && CJK_CHAR.test(translated.trim().charAt(0))) return true;
+              }
+              return false;
+            }
+            if (sib.nodeType === 1) {
+              const raw = (sib.textContent || '').trim();
+              if (!raw) return false;
+              if (CJK_CHAR.test(raw.charAt(0))) return true;
+              if (raw.length <= 80) {
+                const translated = translateCore(raw);
+                if (translated && CJK_CHAR.test(translated.trim().charAt(0))) return true;
+              }
+              return false;
+            }
+            sib = sib.nextSibling;
+          }
+          return false;
+        }
+
         function translateTextNode(node) {
           if (!node || node.nodeType !== 3) return;
           const current = node.nodeValue;
@@ -2764,7 +3100,9 @@
           }
           if (zh === null || zh === core) return;
 
-          const next = leading + zh + trailing;
+          // 中文与紧随其后的中文链接/片段之间不需要保留英文空格
+          const outTrailing = trailing && CJK_CHAR.test(zh.trim().slice(-1)) && nextStartsWithCjk(node) ? '' : trailing;
+          const next = leading + zh + outTrailing;
           if (next === current) return;
           textMemory.set(node, next);
           node.nodeValue = next;
@@ -2817,6 +3155,7 @@
     11: function (module, exports, __require) {
       const { log } = __require(2);
       const { TITLE_PATTERNS } = __require(7);
+      const { translateExact } = __require(3);
 
         let titleMemory = null;
 
@@ -2833,6 +3172,14 @@
               }
               return;
             }
+          }
+          // 标题本身就是完整词条时（如 Your profile / Appearance / New issue），
+          // 用精确查词兜底，避免把用户名、议题标题等用户内容误翻。
+          const exact = translateExact(current);
+          if (exact !== null && exact !== current) {
+            titleMemory = exact;
+            document.title = exact;
+            log('标题', current, '→', exact);
           }
         }
 

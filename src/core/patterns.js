@@ -40,6 +40,12 @@
     return formatFullDate(monthNumber(mon), day, year) + ' ' + hh + ':' + minute + ' UTC';
   }
 
+  function formatClock(hour, minute, ampm) {
+    let h = parseInt(hour, 10) % 12;
+    if (ampm.toUpperCase() === 'PM') h += 12;
+    return String(h).padStart(2, '0') + ':' + minute;
+  }
+
   function formatCompactNumber(numText, suffix, plus) {
     const num = parseFloat(numText.replace(/,/g, ''));
     if (!isFinite(num)) return null;
@@ -63,6 +69,11 @@
   }
 
 function createPatterns(translateCore) {
+  function localizeWithPrefix(prefix, rest) {
+    const zh = translateCore(rest) || rest;
+    return /^[\u4e00-\u9fff]/.test(zh) ? prefix + zh : prefix + ' ' + zh;
+  }
+
   function localizeSortField(field) {
     return translateCore(field) || field;
   }
@@ -99,6 +110,15 @@ function createPatterns(translateCore) {
     [/^([\d,]+)\s+items?$/i, '$1 项'],
     [/^([\d,]+\+?)\s+workflow runs?$/i, '$1 次工作流运行'],
     [/^([\d,.]+)([kMB]?)(\+?)\s+results?$/i, (m, n, s, plus) => formatCountPhrase(n, s, plus, '条结果')],
+    [/^([\d,.]+)([kMB])\s+files?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个文件')],
+    [/^Updated: (.+)$/i, (m, rest) => '更新于：' + (translateCore(rest) || rest)],
+    [/^Updated on (.+)$/i, (m, rest) => '更新于：' + (translateCore(rest) || rest)],
+    [/^Here are ([\d,]+) public repositories matching this topic\.\.\.$/i, (m, n) => '共有 ' + n + ' 个符合此主题的公开仓库…'],
+    [/^Show (\d+) more matches?$/i, '再显示 $1 条匹配结果'],
+    [/^Copy to clipboard digest for (.+)$/i, '复制 $1 的摘要到剪贴板'],
+    [/^Diff for: (.+)$/, '差异：$1'],
+    [/^Lines changed: (\d+) additions? & (\d+) deletions?$/i, '更改行数：新增 $1 行，删除 $2 行'],
+    [/^([\d,]+) lines \(([\d,]+) loc\) · (.+)$/i, '$1 行（$2 行代码）· $3'],
 
     // 分页、排序、筛选
     [/^Page (\d+)(\.\.\.|…)?$/, '第 $1 页$2'],
@@ -110,6 +130,7 @@ function createPatterns(translateCore) {
     // 日期与相对时间（GitHub 的 relative-time 文本节点）
     [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
     [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
+    [/^on (.*\d+月\d+日.*)$/, '于 $1'],
     [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
     [new RegExp('^' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
     [/^(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago$/i, (m, n, unit) => formatRelative(parseInt(n, 10), unit)],
@@ -130,7 +151,26 @@ function createPatterns(translateCore) {
     [/^(\d+) linked issues? for pull request (.+)$/i, '$1 个关联议题：$2'],
     [/^([\d,]+) users? starred this repository$/i, '$1 位用户星标了此仓库'],
     [/^Repository menu: (.+)$/i, '仓库菜单：$1'],
+    [/^View (@?.+?)[’']s profile$/, '查看 $1 的个人资料'],
     [/^@?(.+?)[’']s profile$/i, '$1 的个人资料'],
+    [/^React with (.+)$/, '用 $1 回应'],
+    [/^Status checks: (.+)$/, (m, rest) => '状态检查：' + (translateCore(rest) || rest)],
+    [/^Use suggested repository name (.+)$/, '使用建议的仓库名称 $1'],
+    [/^Choose visibility: (.+)$/, (m, rest) => '选择可见性：' + (translateCore(rest) || rest)],
+    [/^Choose hash algorithm: (.+)$/, '选择哈希算法：$1'],
+    [/^Preview: (.+) repository preview options$/, '预览：$1 仓库预览选项'],
+    [/^(.+), Owner \(Required\)$/, '$1，所有者（必填）'],
+    [/^commits by (.+)$/, '由 $1 提交'],
+    [/^Mentioned in (.+)$/, (m, rest) => '提及于：' + (translateCore(rest) || rest)],
+    [/^(\d+) merged pull requests?, (\d+) issues? and (\d+) commits?$/i, (m, pr, issues, commits) => pr + ' 个已合并的拉取请求、' + issues + ' 个议题和 ' + commits + ' 次提交'],
+    [/^, mentioned by (.+)$/, '，由 $1 提及'],
+    [/^, added by (.+)$/, '，由 $1 添加'],
+    [/^from ([^\s]+\/[^\s]+)$/, '来自 $1'],
+    [/^and (\d+) more$/, '以及另外 $1 个'],
+    [/^Referenced by (\d+) commits?$/, '被 $1 次提交引用'],
+    [/^, (\d+)% complete$/, '，已完成 $1%'],
+    [/^Actions for (.+?)[’']s comment, (.+)$/i, (m, name, rest) => '针对 ' + name + ' 评论的操作，' + (translateCore(rest) || rest)],
+    [/^(\d{1,2}):(\d{2}) (AM|PM) on ([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, (m, hh, mm, ampm, mon, day, year) => formatFullDate(FULL_MONTHS[mon], day, year) + ' ' + formatClock(hh, mm, ampm)],
     [/^This user has previously committed to the (.+) repository\.$/i, '此用户此前曾向 $1 仓库提交过代码。'],
     [/^This user is a member of the (.+) organization\.$/i, '此用户是 $1 组织的成员。'],
     [/^wants to merge (\d+) commits? into$/i, '希望将 $1 个提交合并到'],
@@ -141,8 +181,8 @@ function createPatterns(translateCore) {
 
     // 属性中的动态文案
     [/^([A-Z][A-Za-z0-9+#.\- ]*) language$/, '$1 语言'],
-    [/^([A-Za-z0-9._/-]+) branch$/, '$1 分支'],
-    [/^(?!View\b|No\b|Other\b|The\b|This\b|A\b)([A-Za-z0-9][A-Za-z0-9.+-]*) license$/, '$1 许可证'],
+    [/^(?!New\b|Add\b|Create\b|Delete\b|Rename\b|Switch\b|View\b|Choose\b|Select\b|Filter\b|Search\b|Find\b|Compare\b|Target\b|Base\b|Head\b|Default\b|Current\b)([A-Za-z0-9._/-]+) branch$/i, '$1 分支'],
+    [/^(?!Add\b|New\b|Create\b|Delete\b|Choose\b|Select\b|Edit\b|Remove\b|Update\b|Manage\b|View\b|No\b|Other\b|The\b|This\b|A\b|License\b)([A-Za-z0-9][A-Za-z0-9.+-]*) license$/i, '$1 许可证'],
     [/^Security: ([^\s/]+\/[^\s/]+)$/, '安全：$1'],
     [/^Filter advisories: (.+)$/i, '筛选安全公告：$1'],
     [/^Severity: (critical|high|moderate|low)$/i, (m, level) => {
@@ -187,6 +227,13 @@ function createPatterns(translateCore) {
     [/^Usage for (.+)\.$/, (m, rest) => '用量：' + (translateCore(rest) || rest) + '。'],
     [/^Contribution activity in (\d{4}), (\d+) of (\d+)$/, '$1 年贡献活动（$2/$3）'],
     [/^Created (\d+) repositor(?:y|ies)$/i, '创建了 $1 个仓库'],
+    [/^Created ([\d,]+) commits? in (\d+) repositor(?:y|ies)$/i, (m, commits, repos) => '在 ' + repos + ' 个仓库中创建了 ' + commits + ' 次提交'],
+    [/^Created (\d+) other repositor(?:y|ies)$/i, '又创建了 $1 个仓库'],
+    [/^(\d+)% of commits in ([A-Z][a-z]+) were made to (.+)$/, (m, percent, month, repo) => (FULL_MONTHS[month] ? FULL_MONTHS[month] + '月' : month) + '的提交中有 ' + percent + '% 提交至 ' + repo],
+    [/^Owned by (.+)$/, '所有者：$1'],
+    [/^Last used about (.+)$/i, (m, rest) => '上次使用：' + (translateCore(rest) || rest)],
+    [/^Current scope: (.+)\.$/, '当前范围：$1。'],
+    [/^(\d+)-core • (\d+)GB RAM • (\d+)GB$/, (m, cores, ram, disk) => cores + ' 核 · ' + ram + 'GB 内存 · ' + disk + 'GB 存储'],
     [/^Good (morning|afternoon|evening), (.+)!$/, (m, part, name) => {
       const map = { morning: '早上好', afternoon: '下午好', evening: '晚上好' };
       return (map[part.toLowerCase()] || '你好') + '，' + name + '！';
@@ -222,8 +269,8 @@ function createPatterns(translateCore) {
     [/^Bar chart with (\d+) bars?\.$/, '条形图，含 $1 个条形。'],
     [/^Line chart with (\d+) data points?\.$/, '折线图，含 $1 个数据点。'],
     [/^View as data table, (.+)$/, '以数据表形式查看，$1'],
-    [/^Learn more about (.+?) \(opens in a new tab\)$/, '详细了解 $1（在新标签页中打开）'],
-    [/^Learn more about (.+)$/, (m, rest) => '详细了解 ' + (translateCore(rest) || rest)],
+    [/^Learn more about (.+?) \(opens in a new tab\)$/, (m, rest) => localizeWithPrefix('详细了解', rest) + '（在新标签页中打开）'],
+    [/^Learn more about (.+)$/, (m, rest) => localizeWithPrefix('详细了解', rest)],
     [/^You own (.+) and are not a member of any organizations?\.?$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
     [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1：$2']
   ];
@@ -245,7 +292,50 @@ function createPatterns(translateCore) {
     [/^Discussions · (.+)$/, '讨论 · $1'],
     [/^Packages · (.+)$/, '软件包 · $1'],
     [/^Search · (.+)$/, '搜索 · $1'],
-    [/^Notifications$/, '通知']
+    [/^Notifications$/, '通知'],
+    [/^Pull requests$/, '拉取请求'],
+    [/^Issues$/, '议题'],
+    [/^Inbox · Pull requests$/, '收件箱 · 拉取请求'],
+    [/^Assigned to me · Issues$/, '指派给我 · 议题'],
+    [/^Explore GitHub$/, '探索 GitHub'],
+    [/^Trending\s+repositories on GitHub today$/i, '今日 GitHub 热门仓库'],
+    [/^(.+) · GitHub Topics$/i, '$1 · GitHub 主题'],
+    [/^Marketplace · Tools to improve your workflow$/, '市场 · 改善工作流的工具'],
+    [/^Page not found · GitHub$/, '未找到页面 · GitHub'],
+    [/^Repository search results$/, '仓库搜索结果'],
+    [/^Issue search results$/, '议题搜索结果'],
+    [/^Code search results$/, '代码搜索结果'],
+    [/^All workflows$/i, '所有工作流'],
+    [/^All Workflow Runs$/i, '所有工作流运行'],
+    [/^Overview · (.+)$/, '概览 · $1'],
+    [/^Commits · (.+)$/, '提交 · $1'],
+    [/^Branches · (.+)$/, '分支 · $1'],
+    [/^Tags · (.+)$/, '标签 · $1'],
+    [/^Releases · (.+)$/, '发行版 · $1'],
+    [/^Pulse · (.+)$/, '动态 · $1'],
+    [/^Graphs · (.+)$/, '图表 · $1'],
+    [/^Network · (.+)$/, '网络 · $1'],
+    [/^Compare · (.+)$/, '比较 · $1'],
+    [/^Code · (.+)$/, '代码 · $1'],
+    [/^Community · (.+)$/, '社区 · $1'],
+    [/^Forks · (.+)$/, 'Fork · $1'],
+    [/^Stars · (.+)$/, '星标 · $1'],
+    [/^Watchers · (.+)$/, '关注者 · $1'],
+    [/^Wiki · (.+)$/, 'Wiki · $1'],
+    [/^(.+) · Issue #(\d+) · (.+)$/, '$1 · 议题 #$2 · $3'],
+    [/^(.+) · Pull Request #(\d+) · (.+)$/, '$1 · 拉取请求 #$2 · $3'],
+    [/^(.+\.\S+) at ([^\s·]+) · (.+)$/, '$1（$2）· $3'],
+    [/^(.+?)[’']s gists$/, '$1 的代码片段'],
+    [/^New pull request$/, '新建拉取请求'],
+    [/^New issue$/, '新建议题'],
+    [/^New repository$/, '新建仓库'],
+    [/^Codespaces$/, '代码空间'],
+    [/^Your profile$/, '你的个人资料'],
+    [/^Appearance$/, '外观'],
+    [/^Notification Settings$/, '通知设置'],
+    [/^Email settings$/, '电子邮件设置'],
+    [/^Your Repositories$/, '你的仓库'],
+    [/^Your Stars$/, '你的星标']
   ];
 
 module.exports = { createPatterns, TITLE_PATTERNS };

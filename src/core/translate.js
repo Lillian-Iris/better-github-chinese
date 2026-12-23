@@ -1,5 +1,5 @@
 const DICT = require('../data/dict');
-const { lookupSettingsTranslation } = require('./settings');
+const { lookupSettingsTranslation, lookupPublicTranslation } = require('./settings');
 const { createPatterns } = require('./patterns');
 
   const EXACT = new Map(Object.entries(DICT));
@@ -24,6 +24,12 @@ const MAX_REGEX_INPUT = 1000;
 
     const lower = LOWER.get(text.toLowerCase());
     if (lower !== undefined) return lower;
+
+    // 设置页公共词库里有很多 GitHub 全站通用的界面文案；
+    // 不在设置页时也应该可以用它们补齐翻译。
+    const publicText = lookupPublicTranslation(text);
+    if (publicText !== null && publicText !== text) return publicText;
+
     if (text.length <= MAX_REGEX_INPUT) {
       for (const [regex, replacement] of PATTERNS) {
         if (regex.test(text)) return text.replace(regex, replacement);
@@ -32,8 +38,24 @@ const MAX_REGEX_INPUT = 1000;
     return null;
   }
 
+  // 只做精确/小写查词，不套用正则模式；供标题等不应误伤用户内容的场景使用。
+  function translateExact(text) {
+    const contextual = lookupSettingsTranslation(text);
+    if (contextual !== null && contextual !== text) return contextual;
+
+    const direct = EXACT.get(text);
+    if (direct !== undefined) return direct;
+
+    const lower = LOWER.get(text.toLowerCase());
+    if (lower !== undefined) return lower;
+
+    const publicText = lookupPublicTranslation(text);
+    if (publicText !== null && publicText !== text) return publicText;
+    return null;
+  }
+
 PATTERNS = createPatterns(translateCore);
 
 const EXACT_SIZE = EXACT.size;
 
-module.exports = { translateCore, EXACT_SIZE };
+module.exports = { translateCore, translateExact, EXACT_SIZE };

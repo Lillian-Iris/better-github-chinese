@@ -4,6 +4,7 @@ const { closestSkip, shouldSkipText } = require('./skip');
 
   const ATTR_NAMES = ['placeholder', 'aria-label', 'title', 'value'];
   const searchTriggers = new WeakSet(); // aria-label 含 "type / to search" 的搜索触发按钮
+  const CJK_CHAR = /[\u4e00-\u9fff]/;
 
   // =========================================================================
   // 4. 文本节点 / 属性替换
@@ -46,6 +47,39 @@ const { closestSkip, shouldSkipText } = require('./skip');
     return !!(next && next.nodeType === 3 && /^[\w./-]+,\s/.test(next.nodeValue || ''));
   }
 
+  // 判断文本节点后面的相邻内容在翻译后是否以中文开头。
+  // 用于把 “As you <a>探索 GitHub</a>” 这类拼接句里的英文空格去掉。
+  function nextStartsWithCjk(node) {
+    let sib = node.nextSibling;
+    while (sib) {
+      if (sib.nodeType === 3) {
+        const raw = (sib.nodeValue || '').trim();
+        if (!raw) {
+          sib = sib.nextSibling;
+          continue;
+        }
+        if (CJK_CHAR.test(raw.charAt(0))) return true;
+        if (raw.length <= 80) {
+          const translated = translateCore(raw);
+          if (translated && CJK_CHAR.test(translated.trim().charAt(0))) return true;
+        }
+        return false;
+      }
+      if (sib.nodeType === 1) {
+        const raw = (sib.textContent || '').trim();
+        if (!raw) return false;
+        if (CJK_CHAR.test(raw.charAt(0))) return true;
+        if (raw.length <= 80) {
+          const translated = translateCore(raw);
+          if (translated && CJK_CHAR.test(translated.trim().charAt(0))) return true;
+        }
+        return false;
+      }
+      sib = sib.nextSibling;
+    }
+    return false;
+  }
+
   function translateTextNode(node) {
     if (!node || node.nodeType !== 3) return;
     const current = node.nodeValue;
@@ -71,7 +105,9 @@ const { closestSkip, shouldSkipText } = require('./skip');
     }
     if (zh === null || zh === core) return;
 
-    const next = leading + zh + trailing;
+    // 中文与紧随其后的中文链接/片段之间不需要保留英文空格
+    const outTrailing = trailing && CJK_CHAR.test(zh.trim().slice(-1)) && nextStartsWithCjk(node) ? '' : trailing;
+    const next = leading + zh + outTrailing;
     if (next === current) return;
     textMemory.set(node, next);
     node.nodeValue = next;

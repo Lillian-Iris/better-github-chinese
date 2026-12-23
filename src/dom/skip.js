@@ -1,6 +1,10 @@
+const { RESERVED_ROOTS } = require('../core/settings');
+
   const SKIP_SELECTOR = [
     'script', 'style', 'noscript', 'template',
-    'svg', 'math', 'canvas', 'iframe', 'object', 'embed', 'video', 'audio',
+    // 只跳过图标内部路径等非文案节点；<svg> 的 aria-label/title 和 <title> 文案仍可翻译
+    'svg > *:not(title)', 'svg text',
+    'math', 'canvas', 'iframe', 'object', 'embed', 'video', 'audio',
     'code', 'pre', 'kbd', 'samp', 'var',
     '[contenteditable="true"]', '[contenteditable=""]',
     '[translate="no"]', '.notranslate', '[data-zh-skip]',
@@ -18,7 +22,9 @@
     '.commit-title', '.commit-desc', '.commit-message', '.js-commit-message',
     '.repo-description', '[itemprop="description"]', '[itemprop="name"]',
     // 文件列表、文件名、分支名
-    '.react-directory-row', '.js-navigation-open', '.final-path',
+    // 文件列表只跳过文件名与提交信息；日期、目录/文件类型等界面文案需要翻译
+    '.react-directory-filename-column', '.react-directory-commit-message',
+    '.js-navigation-open', '.final-path',
     '.branch-name', '.commit-ref', '.css-truncate-target',
     // 用户名、头像链接、个人资料名称
     'a.author', 'a[rel="author"]', '.commit-author', '.user-mention', '.js-user-link',
@@ -27,7 +33,7 @@
     // 用户自定义标签 / 主题
     '.IssueLabel', '.topic-tag',
     // ----- GitHub 新版 React / Primer 界面（类名带 CSS Modules 哈希，用包含匹配） -----
-    'p[class*="description__"]', '[class*="websiteLink"]', '[class*="contextCrumb"]',
+    'p[class*="description__"]', '[class*="websiteLink"]',
     '[class*="RefSelectorText"]', '[class*="IssueLabelToken"]', '[class*="IssueTypeToken"]',
     '[class*="tokenText"]', '[class*="labelDescriptionTooltip"]', '[class*="markdownTitle"]',
     '[class*="authorLoginLink"]', '[class*="authorLink"]', '[class*="filterLink"]',
@@ -41,17 +47,40 @@
     'a[href*="/actions/workflows/"]', 'a[href*="/actions/runs/"]'
   ].join(',');
 
+  // 面包屑里既有界面标题（Settings / Notifications / Explore），也有用户名和仓库名。
+  // 只跳过路径首段不是 GitHub 保留路径的面包屑，避免误翻译用户名/仓库名。
+  function isUserBreadcrumb(el) {
+    const crumb = el.closest('[class*="contextCrumb"]');
+    if (!crumb) return false;
+    const anchor = crumb.closest('a[href]') || crumb.querySelector('a[href]');
+    if (!anchor) return false;
+    const href = anchor.getAttribute('href') || '';
+    if (!href || href === '#') return false;
+    let pathname = href;
+    try {
+      pathname = new URL(href, 'https://github.com').pathname;
+    } catch (err) {
+      return false;
+    }
+    const first = pathname.split('/').filter(Boolean)[0];
+    if (!first) return false;
+    return !RESERVED_ROOTS.has(first.toLowerCase());
+  }
+
   function closestSkip(el) {
     if (!el || el.nodeType !== 1) return null;
     if (el.matches(SKIP_SELECTOR)) return el;
-    return el.closest(SKIP_SELECTOR);
+    const skipped = el.closest(SKIP_SELECTOR);
+    if (skipped) return skipped;
+    if (isUserBreadcrumb(el)) return el.closest('[class*="contextCrumb"]');
+    return null;
   }
 
   function shouldSkipText(node) {
     const parent = node.parentElement;
     if (!parent) return true;
     if (parent.closest('textarea')) return true;
-    return !!parent.closest(SKIP_SELECTOR);
+    return !!closestSkip(parent);
   }
 
 module.exports = { SKIP_SELECTOR, closestSkip, shouldSkipText };
