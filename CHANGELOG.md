@@ -35,6 +35,7 @@
 
 ### Changed
 
+- 全面润色译名与文风：`Fork` 系列保留英文（如“Fork 仓库”“已 Fork”“Fork 自”）；全库人称统一为“你”；统一“密钥扫描”等术语；重写一批机翻语序长句，清理片段译文前导标点。
 - 术语调整：secret 类词条统一译为“密钥”（如 Dependabot 密钥、Actions 密钥和变量、密钥扫描），保留 confidential/confidentiality 的“机密”译法；Copilot Dreaming 相关文案由“梦境”改为“记忆优化”。
 - 减少导航后的英文闪现：`@run-at` 调整为 `document-end`，并将异步翻译调度从 30ms 定时器改为微任务（在浏览器绘制前完成翻译）。
 - 补充脚本元数据 `@homepageURL`、`@supportURL`、`@downloadURL`、`@updateURL`，并将 `@namespace` 更新为仓库地址，支持从 GitHub Raw 自动检查更新。
