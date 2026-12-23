@@ -4,6 +4,23 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] - 2026-12-23
+
+基于真实 GitHub 页面覆盖审计的补充版本。
+
+### Fixed
+
+- 补充 Releases 页遗漏文案（`On this page`、`Draft a new release`、`released this`、`Assets`、`Find a release`、`Releases results`、`Add or remove reactions`）与 `23 Dec 05:56` 日期格式。
+- 补充搜索页遗漏文案（`yesterday`、`How can we improve search?`、`Sponsor …` 模式及带查询词的搜索按钮标签）。
+- 补充 Trending、Topics、Marketplace 页界面文案与 `stars today` 等动态模式。
+- 完善 Pulse 页断句片段，并修正 `On main` 误译为“开启 main”；修复快捷键提示中 `Type` 被误译为“类型”的问题。
+- 通用词典增至 1883 条，新增/修正 7 条动态模式。
+
+### Added
+
+- 添加 GitHub Actions 自动发布工作流 `.github/workflows/release.yml`，支持推送标签或 Actions 页面手动发布。
+- README 增加 Greasy Fork、GitHub Raw、GitHub Releases 安装入口说明。
+
 ## [1.0.0] - 2026-12-23
 
 首个公开发布版本，仅包含汉化主脚本；采集器已拆分到独立仓库。
