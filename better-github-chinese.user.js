@@ -62,9 +62,18 @@
           return;
         }
 
+        // 任一步骤失败都不应阻止后续步骤（尤其是 observer 挂载）
         refreshSettingsPage(true);
-        processNode(document.body); // 首次扫描放在 observer 之前，避免自己触发自己
-        applyTitle();
+        try {
+          processNode(document.body); // 首次扫描放在 observer 之前，避免自己触发自己
+        } catch (err) {
+          if (DEBUG) console.warn('[GitHub 汉化] 首次扫描失败：', err);
+        }
+        try {
+          applyTitle();
+        } catch (err) {
+          if (DEBUG) console.warn('[GitHub 汉化] 标题翻译失败：', err);
+        }
         attachObserver();
 
         const navEvents = [
@@ -126,6 +135,9 @@
 
       let PATTERNS = [];
 
+      // 超长文本多为用户内容；同时避免非锚定正则在超长数字串上出现平方级耗时
+      const MAX_REGEX_INPUT = 1000;
+
         function translateCore(text) {
           // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典）
           const contextual = lookupSettingsTranslation(text);
@@ -136,8 +148,10 @@
 
           const lower = LOWER.get(text.toLowerCase());
           if (lower !== undefined) return lower;
-          for (const [regex, replacement] of PATTERNS) {
-            if (regex.test(text)) return text.replace(regex, replacement);
+          if (text.length <= MAX_REGEX_INPUT) {
+            for (const [regex, replacement] of PATTERNS) {
+              if (regex.test(text)) return text.replace(regex, replacement);
+            }
           }
           return null;
         }
@@ -2110,6 +2124,9 @@
           return null;
         }
 
+        // 超长文本跳过页面正则，避免非锚定规则在长数字串上出现平方级耗时
+        const MAX_SETTINGS_REGEX_INPUT = 1000;
+
         let activeSettingsPage = null;
         let activeSettingsOverride = null;
         let activeSettingsOverrideLower = null;
@@ -2188,14 +2205,16 @@
           const publicLower = SETTINGS_PUBLIC_LOWER.get(lowerKey);
           if (publicLower !== undefined) return publicLower;
 
-          if (activeSettingsRegex) {
-            for (const [regex, replacement] of activeSettingsRegex) {
-              if (regex.test(text)) return text.replace(regex, replacement);
+          if (text.length <= MAX_SETTINGS_REGEX_INPUT) {
+            if (activeSettingsRegex) {
+              for (const [regex, replacement] of activeSettingsRegex) {
+                if (regex.test(text)) return text.replace(regex, replacement);
+              }
             }
-          }
-          if (activeSettingsPublicRegex) {
-            for (const [regex, replacement] of activeSettingsPublicRegex) {
-              if (regex.test(text)) return text.replace(regex, replacement);
+            if (activeSettingsPublicRegex) {
+              for (const [regex, replacement] of activeSettingsPublicRegex) {
+                if (regex.test(text)) return text.replace(regex, replacement);
+              }
             }
           }
           return null;

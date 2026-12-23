@@ -96,6 +96,9 @@ const {
     return null;
   }
 
+  // 超长文本跳过页面正则，避免非锚定规则在长数字串上出现平方级耗时
+  const MAX_SETTINGS_REGEX_INPUT = 1000;
+
   let activeSettingsPage = null;
   let activeSettingsOverride = null;
   let activeSettingsOverrideLower = null;
@@ -174,14 +177,16 @@ const {
     const publicLower = SETTINGS_PUBLIC_LOWER.get(lowerKey);
     if (publicLower !== undefined) return publicLower;
 
-    if (activeSettingsRegex) {
-      for (const [regex, replacement] of activeSettingsRegex) {
-        if (regex.test(text)) return text.replace(regex, replacement);
+    if (text.length <= MAX_SETTINGS_REGEX_INPUT) {
+      if (activeSettingsRegex) {
+        for (const [regex, replacement] of activeSettingsRegex) {
+          if (regex.test(text)) return text.replace(regex, replacement);
+        }
       }
-    }
-    if (activeSettingsPublicRegex) {
-      for (const [regex, replacement] of activeSettingsPublicRegex) {
-        if (regex.test(text)) return text.replace(regex, replacement);
+      if (activeSettingsPublicRegex) {
+        for (const [regex, replacement] of activeSettingsPublicRegex) {
+          if (regex.test(text)) return text.replace(regex, replacement);
+        }
       }
     }
     return null;

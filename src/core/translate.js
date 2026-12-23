@@ -11,6 +11,9 @@ const { createPatterns } = require('./patterns');
 
 let PATTERNS = [];
 
+// 超长文本多为用户内容；同时避免非锚定正则在超长数字串上出现平方级耗时
+const MAX_REGEX_INPUT = 1000;
+
   function translateCore(text) {
     // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典）
     const contextual = lookupSettingsTranslation(text);
@@ -21,8 +24,10 @@ let PATTERNS = [];
 
     const lower = LOWER.get(text.toLowerCase());
     if (lower !== undefined) return lower;
-    for (const [regex, replacement] of PATTERNS) {
-      if (regex.test(text)) return text.replace(regex, replacement);
+    if (text.length <= MAX_REGEX_INPUT) {
+      for (const [regex, replacement] of PATTERNS) {
+        if (regex.test(text)) return text.replace(regex, replacement);
+      }
     }
     return null;
   }

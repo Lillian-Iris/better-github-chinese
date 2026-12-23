@@ -7,7 +7,7 @@
 主脚本中的页面词典数据（`SETTINGS_PAGES`、`SETTINGS_COMMON`、`SETTINGS_OVERRIDES`、`SETTINGS_PAGE_EXTRA`、`SETTINGS_REGEX_RAW`、`SETTINGS_PUBLIC`、`SETTINGS_PUBLIC_REGEX_RAW`）来自以下开源项目：
 
 - 项目：<https://github.com/maboloshi/github-chinese>
-- 许可证：GPL-3.0
+- 许可证：GPL-3.0（上游项目注明源自 [52cik/github-hans](https://github.com/52cik/github-hans)）
 - 版权声明：
   - Copyright (C) 2016–2021 楼教主
   - Copyright (C) 2021–至今 沙漠之子

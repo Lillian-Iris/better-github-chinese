@@ -19,9 +19,18 @@ function boot() {
     return;
   }
 
+  // 任一步骤失败都不应阻止后续步骤（尤其是 observer 挂载）
   refreshSettingsPage(true);
-  processNode(document.body); // 首次扫描放在 observer 之前，避免自己触发自己
-  applyTitle();
+  try {
+    processNode(document.body); // 首次扫描放在 observer 之前，避免自己触发自己
+  } catch (err) {
+    if (DEBUG) console.warn('[GitHub 汉化] 首次扫描失败：', err);
+  }
+  try {
+    applyTitle();
+  } catch (err) {
+    if (DEBUG) console.warn('[GitHub 汉化] 标题翻译失败：', err);
+  }
   attachObserver();
 
   const navEvents = [

@@ -30,6 +30,8 @@
 ### Fixed
 
 - 修正设置页词库优先级：在设置页与仓库“安全与质量”页面中，页面级词库（`SETTINGS_OVERRIDES` / `SETTINGS_PAGE_EXTRA` / `SETTINGS_COMMON` / `SETTINGS_PUBLIC`）优先于通用词典，与设计说明一致。
+- 启动初始化各步骤增加异常隔离：首次遍历失败不再阻止 `MutationObserver` 挂载与导航监听注册。
+- 超过 1000 字符的文本跳过正则匹配阶段，避免非锚定页面正则在超长数字串上出现平方级耗时。
 
 ### Changed
 
