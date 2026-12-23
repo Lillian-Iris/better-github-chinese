@@ -2,6 +2,11 @@
 
 面向 GitHub 网页端的简体中文界面汉化 Tampermonkey 用户脚本。纯前端实现：不注入远程代码、不上传数据、不修改 GitHub 服务端内容。
 
+## 安装
+
+- **Greasy Fork（推荐）**：[更好的 GitHub 汉化](https://greasyfork.org/zh-CN/scripts/612506)（安装后由 Greasy Fork 负责更新）
+- **GitHub Raw**：[better-github-chinese.user.js](https://raw.githubusercontent.com/Lillian-Iris/better-github-chinese/main/better-github-chinese.user.js)（从本仓库 `main` 更新）
+- **GitHub Releases**：<https://github.com/Lillian-Iris/better-github-chinese/releases>
 
 ## 功能特性
 
@@ -20,7 +25,7 @@
 
 安装后自动运行，无需手动操作。刷新 GitHub 页面即可看到中文界面。
 
-- 脚本元数据包含 `@downloadURL` 与 `@updateURL`，Tampermonkey 会从本仓库 `main` 分支的 Raw 地址检查更新。
+- 从 GitHub Raw / Release 安装的版本，脚本元数据包含 `@downloadURL` 与 `@updateURL`，Tampermonkey 会从本仓库 `main` 分支的 Raw 地址检查更新；从 Greasy Fork 安装的版本由 Greasy Fork 接管更新（平台会自动移除 `@updateURL` / `@downloadURL`）。
 
 - 修改词条后需要重新构建（见下文“开发与构建”）并刷新页面。
 - 调试日志：将 `src/config.js` 中的 `const DEBUG = false` 改为 `true`，重新构建后在浏览器控制台查看替换记录。

@@ -24,6 +24,7 @@
   - 添加构建一致性检查与词典完整性校验 `scripts/validate.js`。
 - **仓库与文档**
   - 添加 GPL-3.0-only 许可证与第三方署名。
+  - 已在 Greasy Fork 上架：<https://greasyfork.org/zh-CN/scripts/612506>。
   - 添加 README、贡献指南、安全策略、变更日志与发布清单。
   - 添加 GitHub Actions CI、Issue 模板与 PR 模板。
   - 添加 GitHub Actions 自动发布工作流 `.github/workflows/release.yml`（推送 `v*` 标签后自动创建 Release 并上传脚本附件）。
