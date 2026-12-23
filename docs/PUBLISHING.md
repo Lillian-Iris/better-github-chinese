@@ -1,0 +1,73 @@
+# 公开发布清单
+
+本仓库已经整理了可通过 CI 的基础结构。正式推送到 GitHub 公开发布前，按以下步骤完成最后配置。
+
+## 1. 确认仓库名称与本地提交
+
+- 建议仓库名：`better-github-chinese`（汉化主脚本）
+- 采集器为独立仓库 `better-github-chinese-collector`，两者分别提交、打标签与发布。
+- 确认当前分支为 `main`，工作区干净：
+
+```bash
+git status
+git log --oneline
+```
+
+- 确认提交身份（`git config user.name` / `git config user.email`）适合公开；如不希望公开私人邮箱，可使用 GitHub 提供的 noreply 邮箱或 GitHub 的邮箱隐私设置。
+
+## 2. 创建远程仓库并推送
+
+在 GitHub 创建空的公开仓库（不要初始化 README / LICENSE / .gitignore），然后：
+
+```bash
+git remote add origin git@github.com:<OWNER>/<REPO>.git
+git push -u origin main
+git push origin v1.0.0
+```
+
+## 3. 更新脚本元数据（推荐）
+
+当前 `@namespace` 为仓库创建前的通用标识，未写入 `@updateURL` / `@downloadURL`。发布到公开仓库后，建议在 `src/header.js` 中统一更新为实际地址：
+
+```js
+// @namespace    https://github.com/<OWNER>/<REPO>
+// @homepageURL  https://github.com/<OWNER>/<REPO>
+// @supportURL   https://github.com/<OWNER>/<REPO>/issues
+// @downloadURL  https://raw.githubusercontent.com/<OWNER>/<REPO>/main/better-github-chinese.user.js
+// @updateURL    https://raw.githubusercontent.com/<OWNER>/<REPO>/main/better-github-chinese.user.js
+```
+
+修改后运行 `npm run build && npm test`，提交并推送，再同步更新 README。
+
+## 4. GitHub 仓库设置建议
+
+- Description：`将 GitHub 网页端界面动态汉化为简体中文的 Tampermonkey 用户脚本。`
+- Topics：`github`、`userscript`、`tampermonkey`、`chinese`、`localization`、`greasemonkey`
+- 开启 Issues、Discussions（可选）、Private vulnerability reporting（Security 页面）
+- 开启 Dependabot alerts（可选；本项目无 npm 依赖）
+- 分支保护：要求 `CI / validate` 通过
+- 确认仓库根目录识别到 `LICENSE`（GPL-3.0-only）与 `README.md`
+
+## 5. 创建 Release
+
+1. 打开 Releases → Draft a new release。
+2. 选择标签 `v1.0.0`（若尚未推送标签则新建）。
+3. 标题：`v1.0.0`。
+4. 正文：复制 `CHANGELOG.md` 中 `[1.0.0]` 段落。
+5. 可附加构建好的 `better-github-chinese.user.js` 作为 Release Asset，方便离线安装。
+
+## 6. 发布前检查
+
+- [ ] `npm test` 通过（包含构建一致性与校验），CI 为绿色
+- [ ] GitHub 上 `better-github-chinese.user.js` 的 Raw 地址可以正常打开
+- [ ] 在全新浏览器配置中通过 Raw 地址成功安装并运行
+- [ ] README、CHANGELOG、LICENSE、THIRD_PARTY_NOTICES 可正常显示
+- [ ] 已确认 GPL-3.0 署名与许可证完整
+- [ ] 发布标签与 `package.json`、`src/header.js`、构建产物 `@version` 均为 `1.0.0`
+
+## 7. 后续版本
+
+1. 按语义化版本修改 `package.json` 与 `src/header.js` 的 `@version`。
+2. 运行 `npm run build` 更新产物。
+3. 在 `CHANGELOG.md` 顶部添加新版本记录，更新 README 中的“当前版本”。
+4. `npm test` 通过后提交、打标签（如 `v1.0.1`）并创建 Release。

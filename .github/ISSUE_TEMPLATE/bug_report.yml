@@ -1,0 +1,66 @@
+name: 报告汉化问题
+description: 报告未翻译、翻译错误或界面功能异常
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认已更新到最新版本，并阅读 README 的“已知限制”。
+        如果只是部分页面未翻译，请附页面 URL 和具体英文文案；可使用独立仓库的采集器导出清单，并只粘贴与界面相关的条目。
+  - type: input
+    id: script-version
+    attributes:
+      label: 脚本版本
+      description: Tampermonkey 中显示的版本号
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: page-url
+    attributes:
+      label: 页面 URL
+      description: 出现问题的 GitHub 页面地址（可隐去私有仓库名称）
+      placeholder: "https://github.com/owner/repo/..."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际表现
+      description: 哪些文案没有翻译、翻译错误，或出现了什么界面异常？
+      placeholder: 例如：设置页面中的 “Webhooks” 仍为英文
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望表现
+      placeholder: 例如：应显示为 “Web 钩子”
+  - type: textarea
+    id: collected-list
+    attributes:
+      label: 文案清单（可选）
+      description: 粘贴相关英文原文与页面区域；请勿包含敏感信息
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与脚本管理器
+      placeholder: "例如：Chrome 131 / Tampermonkey 5.x"
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台报错（可选）
+      description: 可将 src/config.js 中 DEBUG 改为 true 并重新构建后复现，再附报错信息
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认
+      options:
+        - label: 我已确认使用的是最新版本，并搜索过现有 Issue
+          required: true
+        - label: 我已移除日志、截图或清单中的 Token、邮箱等隐私信息
+          required: true

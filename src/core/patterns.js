@@ -1,0 +1,233 @@
+  const MONTHS = {
+    Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6,
+    Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12
+  };
+  const MONTH_RE = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+  const RELATIVE_UNITS = {
+    minute: '分钟', hour: '小时', day: '天', week: '周', month: '个月', year: '年'
+  };
+  const SEARCH_TYPES = {
+    repositories: '仓库', code: '代码', issues: '议题', 'pull requests': '拉取请求',
+    discussions: '讨论', users: '用户', commits: '提交', packages: '软件包',
+    topics: '主题', wikis: 'Wiki', marketplace: '市场'
+  };
+
+  function formatMonthDay(month, day) {
+    return month + '月' + parseInt(day, 10) + '日';
+  }
+
+  function formatFullDate(month, day, year) {
+    return year + '年' + formatMonthDay(month, day);
+  }
+
+  function formatRelative(count, unit) {
+    return count + ' ' + RELATIVE_UNITS[unit.toLowerCase()] + '前';
+  }
+
+  function monthNumber(name) {
+    return MONTHS[name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()];
+  }
+
+  function formatDateTime(mon, day, year, hour, minute, ampm) {
+    let h = parseInt(hour, 10) % 12;
+    if (ampm.toUpperCase() === 'PM') h += 12;
+    const hh = String(h).padStart(2, '0');
+    return formatFullDate(monthNumber(mon), day, year) + ' ' + hh + ':' + minute + ' UTC';
+  }
+
+  function formatCompactNumber(numText, suffix, plus) {
+    const num = parseFloat(numText.replace(/,/g, ''));
+    if (!isFinite(num)) return null;
+    const unit = suffix.toLowerCase();
+    let value;
+    if (unit === 'k') value = num * 1e3;
+    else if (unit === 'm') value = num * 1e6;
+    else value = num * 1e9;
+    const trim = (n) => String(Number(n.toFixed(2)));
+    let out;
+    if (value >= 1e8) out = trim(value / 1e8) + ' 亿';
+    else if (value >= 1e4) out = trim(value / 1e4) + ' 万';
+    else out = trim(value);
+    return out + (plus || '');
+  }
+
+  function formatCountPhrase(numText, suffix, plus, measure) {
+    const formatted = suffix ? formatCompactNumber(numText, suffix, plus) : numText + (plus || '');
+    // 中文单位（万/亿）后直接接量词，阿拉伯数字后保留一个空格
+    return /[\u4e00-\u9fff]$/.test(formatted) ? formatted + measure : formatted + ' ' + measure;
+  }
+
+function createPatterns(translateCore) {
+  function localizeSortField(field) {
+    return translateCore(field) || field;
+  }
+
+  function localizeSearchType(type) {
+    return SEARCH_TYPES[type.toLowerCase()] || type;
+  }
+
+  const PATTERNS = [
+    // 列表与计数
+    [/^Showing\s+([\d,]+)\s*[-–]\s*([\d,]+)\s+of\s+([\d,]+)$/i, '显示第 $1–$2 条，共 $3 条'],
+    [/^([\d,]+)\s+commits?$/i, '$1 次提交'],
+    [/^([\d,]+)\s+branches?$/i, '$1 个分支'],
+    [/^([\d,]+)\s+tags?$/i, '$1 个标签'],
+    [/^([\d,]+)\s+files?\s+changed$/i, '$1 个文件已更改'],
+    [/^([\d,]+)\s+changed\s+files?$/i, '$1 个文件已更改'],
+    [/^([\d,.]+)([kMB]?)\s+stars?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个星标')],
+    [/^([\d,.]+)([kMB]?)\s+forks?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个复刻')],
+    [/^([\d,.]+)([kMB]?)\s+watching$/i, (m, n, s) => formatCountPhrase(n, s, '', '人关注')],
+    [/^([\d,.]+)([kMB]?)\s+followers?$/i, (m, n, s) => formatCountPhrase(n, s, '', '位关注者')],
+    [/^([\d,.]+)([kMB]?)\s+following$/i, (m, n, s) => formatCountPhrase(n, s, '', '人正在关注')],
+    [/^([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year$/i, '过去一年 $1 次贡献'],
+    [/^([\d,]+)\s+Open$/i, '$1 个开启中'],
+    [/^([\d,]+)\s+Closed$/i, '$1 个已关闭'],
+    [/^([\d,]+)\s+comments?$/i, '$1 条评论'],
+    [/^([\d,]+)\s+participants?$/i, '$1 位参与者'],
+    [/^([\d,]+)\s+assignees?$/i, '$1 位负责人'],
+    [/^([\d,]+)\s+labels?$/i, '$1 个标签'],
+    [/^([\d,]+)\s+milestones?$/i, '$1 个里程碑'],
+    [/^([\d,]+)\s+projects?$/i, '$1 个项目'],
+    [/^([\d,]+)\s+reviews?$/i, '$1 条评审'],
+    [/^(\d+)\s+files?$/i, '$1 个文件'],
+    [/^(\d+)\s+contributors?$/i, '$1 位贡献者'],
+    [/^([\d,]+)\s+items?$/i, '$1 项'],
+    [/^([\d,]+\+?)\s+workflow runs?$/i, '$1 次工作流运行'],
+    [/^([\d,.]+)([kMB]?)(\+?)\s+results?$/i, (m, n, s, plus) => formatCountPhrase(n, s, plus, '条结果')],
+
+    // 分页、排序、筛选
+    [/^Page (\d+)(\.\.\.|…)?$/, '第 $1 页$2'],
+    [/^Sort by (.+?) (ascending|descending)$/i, (m, field, dir) => '按' + localizeSortField(field) + (dir.toLowerCase() === 'ascending' ? '升序' : '降序') + '排序'],
+    [/^Sort comments: (.+)$/i, (m, field) => '评论排序：' + localizeSortField(field)],
+    [/^Pull request stack, position (\d+) of (\d+)$/i, '拉取请求堆栈，第 $1 个，共 $2 个'],
+    [/^See the (\d+) items? in this collection$/i, '查看此合集中的 $1 个项目'],
+
+    // 日期与相对时间（GitHub 的 relative-time 文本节点）
+    [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
+    [new RegExp('^on ' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
+    [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, year) => formatFullDate(MONTHS[mon], day, year)],
+    [new RegExp('^' + MONTH_RE + ' (\\d{1,2})$'), (m, mon, day) => formatMonthDay(MONTHS[mon], day)],
+    [/^(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago$/i, (m, n, unit) => formatRelative(parseInt(n, 10), unit)],
+    [/^an?\s+(minute|hour|day|week|month|year)\s+ago$/i, (m, unit) => formatRelative(1, unit)],
+    [/^just now$/i, '刚刚'],
+    [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4}), (\\d{1,2}):(\\d{2}) (AM|PM) UTC$'), (m, mon, day, year, hour, minute, ampm) => formatDateTime(mon, day, year, hour, minute, ampm)],
+    [/^([\d,.]+)([kMB])(\+?)$/, (m, n, unit, plus) => formatCompactNumber(n, unit, plus) || m],
+
+    // Actions 运行列表
+    [/^More actions for workflow run (\d+)$/i, '工作流运行 $1 的更多操作'],
+    [/^Auto-refresh: (\d+)s$/i, '自动刷新：每 $1 秒'],
+    [/^completed successfully: Run (\d+) of (.+)$/i, '已成功完成：工作流运行 $1（$2）'],
+    [/^skipped: Run (\d+) of (.+)$/i, '已跳过：工作流运行 $1（$2）'],
+    [/^requires action with the application: Run (\d+) of (.+)$/i, '需要应用操作：工作流运行 $1（$2）'],
+
+    // 搜索 / Explore / PR / 用户提示
+    [new RegExp('^(.+?) Search Results · (.+)$'), (m, type, query) => localizeSearchType(type) + '搜索结果 · ' + query],
+    [/^(\d+) linked issues? for pull request (.+)$/i, '$1 个关联议题：$2'],
+    [/^([\d,]+) users? starred this repository$/i, '$1 位用户星标了此仓库'],
+    [/^Repository menu: (.+)$/i, '仓库菜单：$1'],
+    [/^@?(.+?)[’']s profile$/i, '$1 的个人资料'],
+    [/^This user has previously committed to the (.+) repository\.$/i, '此用户此前曾向 $1 仓库提交过代码。'],
+    [/^This user is a member of the (.+) organization\.$/i, '此用户是 $1 组织的成员。'],
+    [/^wants to merge (\d+) commits? into$/i, '希望将 $1 个提交合并到'],
+    [/^Commits on (.+)$/i, (m, rest) => '提交于 ' + (translateCore(rest) || rest)],
+    [/^Copy full SHA for ([0-9a-f]+)$/i, '复制 $1 的完整 SHA'],
+    [/^Show description for ([0-9a-f]+)$/i, '显示 $1 的提交说明'],
+    [/^Show (\d+) authors?$/i, '显示 $1 位作者'],
+
+    // 属性中的动态文案
+    [/^([A-Z][A-Za-z0-9+#.\- ]*) language$/, '$1 语言'],
+    [/^([A-Za-z0-9._/-]+) branch$/, '$1 分支'],
+    [/^(?!View\b|No\b|Other\b|The\b|This\b|A\b)([A-Za-z0-9][A-Za-z0-9.+-]*) license$/, '$1 许可证'],
+    [/^Security: ([^\s/]+\/[^\s/]+)$/, '安全：$1'],
+    [/^Filter advisories: (.+)$/i, '筛选安全公告：$1'],
+    [/^Severity: (critical|high|moderate|low)$/i, (m, level) => {
+      const map = { critical: '严重', high: '高', moderate: '中', low: '低' };
+      return '严重程度：' + (map[level.toLowerCase()] || level);
+    }],
+
+    // 日期时间 / 周历 / 时长 / 计数扩展（Insights、Actions、通知、安全日志等）
+    [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4}), (\\d{1,2}):(\\d{2}) GMT([+-]\\d+)$'), (m, mon, day, year, hh, mm, tz) => formatFullDate(MONTHS[mon], day, year) + ' ' + hh + ':' + mm + ' GMT' + tz],
+    [new RegExp('^' + MONTH_RE + ' (\\d{1,2})\\s*[-–]\\s*' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, m1, d1, m2, d2, y) => y + '年' + MONTHS[m1] + '月' + parseInt(d1, 10) + '日 – ' + MONTHS[m2] + '月' + parseInt(d2, 10) + '日'],
+    [new RegExp('^' + MONTH_RE + ' (\\d{4})$'), (m, mon, year) => year + '年' + MONTHS[mon] + '月'],
+    [/^This contribution was made on (.+)$/i, (m, rest) => '此贡献创建于 ' + (translateCore(rest) || rest)],
+    [/^Added on (.+?) \| Last used (.+)$/i, (m, a, b) => '添加于 ' + (translateCore(a) || a) + ' | 上次使用' + (translateCore(b) || b)],
+    [/^less than an? (minute|hour|day|week|month|year) ago$/i, (m, unit) => '不到 1 ' + RELATIVE_UNITS[unit.toLowerCase()] + '前'],
+    [/^(\d+) (minute|hour|day|week|month|year)s?$/i, (m, n, unit) => n + ' ' + RELATIVE_UNITS[unit.toLowerCase()]],
+    [/^Last (\d+) (days?|weeks?|months?|years?)$/i, (m, n, word) => '最近 ' + n + ' ' + RELATIVE_UNITS[word.toLowerCase().replace(/s$/, '')]],
+    [/^(\d+)m (\d+)s$/, '$1 分 $2 秒'],
+    [/^(\d+)h (\d+)m$/, '$1 小时 $2 分'],
+    [/^([\d,.]+) (Views|Clones|Unique visitors|Unique cloners)$/, (m, n, label) => {
+      const map = { views: '次浏览', clones: '次克隆', 'unique visitors': '位独立访客', 'unique cloners': '位独立克隆者' };
+      return n + ' ' + (map[label.toLowerCase()] || label);
+    }],
+    [/^\+\s*(\d+) releases?$/i, '+ $1 个发行版'],
+    [/^(\d+) (pull requests?|issues?|items?) of (\d+) selected$/i, (m, selected, kind, total) => {
+      const map = { 'pull request': '个拉取请求', 'pull requests': '个拉取请求', issue: '个议题', issues: '个议题', item: '项', items: '项' };
+      return '已选 ' + selected + ' ' + (map[kind.toLowerCase()] || '项') + '，共 ' + total + ' 个';
+    }],
+    [/^of (\d+) selected$/i, '已选 $1 项'],
+    [/^Showing data from (.+?) to$/i, '显示数据：$1 至'],
+    [/^Usage for (.+)\.$/, (m, rest) => '用量：' + (translateCore(rest) || rest) + '。'],
+    [/^Contribution activity in (\d{4}), (\d+) of (\d+)$/, '$1 年贡献活动（$2/$3）'],
+    [/^Created (\d+) repositor(?:y|ies)$/i, '创建了 $1 个仓库'],
+    [/^Good (morning|afternoon|evening), (.+)!$/, (m, part, name) => {
+      const map = { morning: '早上好', afternoon: '下午好', evening: '晚上好' };
+      return (map[part.toLowerCase()] || '你好') + '，' + name + '！';
+    }],
+    [/^Sort by: (.+)$/i, (m, rest) => '排序方式：' + (translateCore(rest) || rest)],
+    [/^Filter: (.+)$/i, (m, rest) => '筛选：' + (translateCore(rest) || rest)],
+    [/^Type: (.+)$/i, (m, rest) => '类型：' + (translateCore(rest) || rest)],
+    [/^(Period|Mode|Model|Environment): (.+)$/i, (m, label, rest) => translateCore(label) + '：' + (translateCore(rest) || rest)],
+    [/^Branch: (.+)$/, '分支：$1'],
+    [/^Expand (.+)$/, (m, rest) => '展开：' + (translateCore(rest) || rest)],
+    [/^Filter by age: (.+)$/i, (m, rest) => '按时间筛选：' + (translateCore(rest) || rest)],
+    [/^(\d+) recently viewed$/i, '最近查看 $1 个'],
+    [/^(\d+) starred topics$/i, '$1 个已星标主题'],
+    [/^(\d+) repositories$/i, '$1 个仓库'],
+    [/^(\d+) stargazers$/i, '$1 位星标者'],
+    [/^(\d+) starred repositories$/i, '$1 个已星标仓库'],
+    [/^Star this repository \((\d+)\)$/, '为此仓库加星标（$1）'],
+    [/^Star ([A-Za-z0-9_.-]+)$/, '为 $1 加星标'],
+    [/^(.+), Not connected\. View details$/, '$1，未连接。查看详情'],
+    [/^repository body .+$/i, '仓库正文'],
+    [/^Repo Details .+$/i, '仓库详情'],
+    [/^Advanced filter dialog: (\d+) valid filters?$/i, (m, n) => '高级筛选对话框：' + n + ' 个有效筛选条件'],
+    [/^"(.+)" Issue type list item$/, '“$1”议题类型列表项'],
+    [/^Edit ([A-Z][A-Z0-9_]+)$/, '编辑 $1'],
+    [/^Delete ([A-Z][A-Z0-9_]+)$/, '删除 $1'],
+    [/^Pin ([\w.-]+\/[\w.-]+)$/, '置顶 $1'],
+    [/^Star ([\w.-]+\/[\w.-]+)$/, '为 $1 加星标'],
+    [/^Watch: Participating in (.+?)\. (\d+) users? are watching this repository\. Click to change subscription settings\.$/, (m, repo, n) => '已关注：参与 ' + repo + '。有 ' + n + ' 位用户正在关注此仓库。点击更改订阅设置。'],
+    [/^The chart has (\d+) X axis displaying categories\.$/, '图表有 $1 个 X 轴，显示分类。'],
+    [/^The chart has (\d+) ([XY]) axis displaying (.+?)\. Data ranges from (.+?) to (.+)\.$/, (m, n, axis, label, from, to) => '图表有 ' + n + ' 个 ' + axis + ' 轴，显示 ' + label + '。数据范围从 ' + from + ' 到 ' + to + '。'],
+    [/^The chart has (\d+) ([XY]) axis displaying (.+?)\.$/, (m, n, axis, label) => '图表有 ' + n + ' 个 ' + axis + ' 轴，显示 ' + label + '。'],
+    [/^Bar chart with (\d+) data series?\.$/, '条形图，含 $1 个数据系列。'],
+    [/^Line chart with (\d+) data points?\.$/, '折线图，含 $1 个数据点。'],
+    [/^View as data table, (.+)$/, '以数据表形式查看，$1'],
+    [/^Learn more about (.+?) \(opens in a new tab\)$/, '详细了解 $1（在新标签页中打开）'],
+    [/^Learn more about (.+)$/, (m, rest) => '详细了解 ' + (translateCore(rest) || rest)],
+    [/^You own (.+) and are not a member of any organizations?\.$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
+    [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1：$2']
+  ];
+
+  return PATTERNS;
+}
+
+  // 浏览器标签页标题的固定前缀（只翻译已知 UI 前缀，不碰议题标题、仓库名、用户名）
+  const TITLE_PATTERNS = [
+    [/^New issue · (.+)$/, '新建议题 · $1'],
+    [/^New pull request · (.+)$/, '新建拉取请求 · $1'],
+    [/^Issues · (.+)$/, '议题 · $1'],
+    [/^Pull requests · (.+)$/, '拉取请求 · $1'],
+    [/^Actions · (.+)$/, '自动化 · $1'],
+    [/^Projects · (.+)$/, '项目 · $1'],
+    [/^Security · (.+)$/, '安全 · $1'],
+    [/^Insights · (.+)$/, '洞察 · $1'],
+    [/^Settings · (.+)$/, '设置 · $1'],
+    [/^Discussions · (.+)$/, '讨论 · $1'],
+    [/^Packages · (.+)$/, '软件包 · $1'],
+    [/^Search · (.+)$/, '搜索 · $1'],
+    [/^Notifications$/, '通知']
+  ];
+
+module.exports = { createPatterns, TITLE_PATTERNS };

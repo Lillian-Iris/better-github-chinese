@@ -1,0 +1,33 @@
+name: 功能建议
+description: 建议新的翻译范围、功能或体验改进
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 希望解决的问题
+      description: 当前哪里不方便或覆盖不足？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 你希望脚本如何改进？
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: 示例文案或页面
+      description: 如果是补充翻译范围，请给出页面地址和具体英文文案
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索过现有 Issue，确认没有重复建议
+          required: true

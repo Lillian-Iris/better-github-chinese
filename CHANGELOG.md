@@ -1,0 +1,33 @@
+# Changelog
+
+本项目的所有重要变更都会记录在此文件。
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [1.0.0] - 2026-12-23
+
+首个公开发布版本，仅包含汉化主脚本；采集器已拆分到独立仓库。
+
+### Added
+
+- **GitHub 界面汉化脚本**（`better-github-chinese.user.js`）
+  - 内置 1,800+ 条通用界面词条。
+  - 覆盖 123 个页面类型的页面词库，包括个人设置、仓库设置、组织设置与仓库“安全与质量”页面。
+  - 支持文本节点及 `placeholder`、`aria-label`、`title`、按钮 `value` 的属性翻译。
+  - 支持页面标签标题前缀翻译。
+  - 通过 `MutationObserver` 与导航事件适配动态加载和页面回写。
+  - 跳过代码、Markdown、评论正文、议题/PR 标题、提交信息、分支名、文件名与用户名等用户内容。
+  - 支持 `data-zh-skip`、`translate="no"`、`.notranslate` 手动排除区域。
+- **模块化工程结构**
+  - 源码拆分到 `src/` 下的配置、数据、核心翻译与 DOM 模块。
+  - 添加零依赖构建脚本 `scripts/build.js`，构建输出单文件用户脚本。
+  - 添加构建一致性检查与词典完整性校验 `scripts/validate.js`。
+- **仓库与文档**
+  - 添加 GPL-3.0-only 许可证与第三方署名。
+  - 添加 README、贡献指南、安全策略、变更日志与发布清单。
+  - 添加 GitHub Actions CI、Issue 模板与 PR 模板。
+
+### Notes
+
+- 公开发布版本号从 `1.0.0` 开始。
+- 未汉化文案采集器由独立仓库 `better-github-chinese-collector` 维护。
