@@ -25,6 +25,27 @@ const { closestSkip, shouldSkipText } = require('./skip');
     return false;
   }
 
+  // 快捷键提示中的 Type（如 “Type g p …”）后面紧跟 <kbd> 按键，应译为“按”而不是“类型”
+  function hasKeycapSibling(node) {
+    let sib = node.nextSibling;
+    for (let i = 0; sib && i < 3; i++, sib = sib.nextSibling) {
+      if (sib.nodeType === 1) {
+        if (sib.tagName === 'KBD' || (sib.querySelector && sib.querySelector('kbd'))) return true;
+        const text = (sib.textContent || '').trim();
+        if (text && !/^[A-Za-z0-9]$/.test(text)) return false;
+      } else if (sib.nodeType === 3 && /\S/.test(sib.nodeValue || '')) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  // “On main, …” 这类断句中 On 后面紧跟分支名，应译为“在”而不是“开启”
+  function isOnBranchContext(node) {
+    const next = node.nextSibling;
+    return !!(next && next.nodeType === 3 && /^[\w./-]+,\s/.test(next.nodeValue || ''));
+  }
+
   function translateTextNode(node) {
     if (!node || node.nodeType !== 3) return;
     const current = node.nodeValue;
@@ -42,8 +63,13 @@ const { closestSkip, shouldSkipText } = require('./skip');
     if (!core) return;
 
     let zh = translateCore(core);
+    if (core.toLowerCase() === 'type') {
+      if (isSearchTriggerContext(node)) zh = '输入';
+      else if (hasKeycapSibling(node)) zh = '按';
+    } else if (core === 'On' && isOnBranchContext(node)) {
+      zh = '在';
+    }
     if (zh === null || zh === core) return;
-    if (core.toLowerCase() === 'type' && isSearchTriggerContext(node)) zh = '输入';
 
     const next = leading + zh + trailing;
     if (next === current) return;

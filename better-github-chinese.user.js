@@ -1718,7 +1718,7 @@
           "OAuth app": "OAuth 应用",
           "Created sandbox": "创建了沙箱",
           "Stopped sandbox": "停止了沙箱",
-          "pushed": "已推送",
+          "pushed": "推送",
 
           // ---------- 议题 / PR / 项目 / 讨论 / Fork ----------
           "Authored by me": "由我创建",
@@ -2045,6 +2045,61 @@
           "Enable interaction limit to prior contributors": "为以前的贡献者启用互动限制",
           "Enable interaction limit to repository collaborators": "为仓库协作者启用互动限制",
           "Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.": "Wiki 为你的仓库提供了一处空间，可用于规划项目路线图、展示当前状态，并共同完善软件文档。",
+
+          // ---------- Releases / Pulse / 搜索 / 快捷键提示补充 ----------
+          "On this page": "本页内容",
+          "Draft a new release": "起草新发行版",
+          "released this": "发布了此版本",
+          "Assets": "资源",
+          "Find a release": "查找发行版",
+          "Releases results": "发行版列表",
+          "Add or remove reactions": "添加或移除回应",
+          "More items, including current item": "更多项目（包括当前项）",
+          "yesterday": "昨天",
+          "Yesterday": "昨天",
+          "How can we improve search?": "如何改进搜索？",
+          "on any issue or pull request to go back to the pull request listing page.": "即可在任意议题或拉取请求上返回拉取请求列表页。",
+          "Excluding merges,": "不含合并，",
+          "changed and there have been": "变更，共有",
+          "to all branches.": "到所有分支。",
+          "release published": "个发行版已发布 ",
+          "person": "人",
+          "has": "已",
+          "have": "已",
+          "to": "到",
+
+          // ---------- Trending / Topics / Marketplace 补充 ----------
+          "Built by": "构建者",
+          "Any": "不限",
+          "See what the GitHub community is most excited about today.": "看看 GitHub 社区今天最关注什么。",
+          "Spoken Language:": "口语语言：",
+          "Language:": "语言：",
+          "Date range:": "日期范围：",
+          "Today": "今天",
+          "Browse popular topics on GitHub.": "浏览 GitHub 上的热门主题。",
+          "All featured topics": "所有精选主题",
+          "Popular topics": "热门主题",
+          "Compiler": "编译器",
+          "Database": "数据库",
+          "Front end": "前端",
+          "View recommended or recent marketplace listings navigation": "查看推荐或最近的市场列表导航",
+          "View recommended or recent marketplace listings": "查看推荐或最近的市场列表",
+          "Chrome is a web browser from the tech company Google.": "Chrome 是科技公司 Google 推出的网页浏览器。",
+          "Node.js is a tool for executing JavaScript in a variety of environments.": "Node.js 是一个可在多种环境中执行 JavaScript 的工具。",
+          "TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.": "TypeScript 是 JavaScript 的类型化超集，可编译为普通 JavaScript。",
+          "An awesome list is a list of awesome things curated by the community.": "Awesome 列表是由社区整理的优质资源合集。",
+          "Compilers are software that translate higher-level programming languages to lower-level languages (e.g. machine code).": "编译器是把高级编程语言翻译为低级语言（如机器码）的软件。",
+          "Cascading Style Sheets (CSS) is a language used most often to style and improve upon the appearance of views.": "层叠样式表（CSS）是一种常用于设置和改进视图外观的语言。",
+          "A database is a structured set of data held in a computer, usually a server.": "数据库是存储在计算机（通常是服务器）中的结构化数据集。",
+          "Front end is the programming and layout that people see and interact with.": "前端是用户看到并与之交互的编程和布局。",
+          "JavaScript (JS) is a lightweight interpreted programming language with first-class functions.": "JavaScript（JS）是一门轻量级解释型编程语言，支持一等函数。",
+          "npm is a package manager for JavaScript included with Node.js.": "npm 是随 Node.js 提供的 JavaScript 包管理器。",
+          "Project management is about building scope and executing on the project's goals.": "项目管理是确定项目范围并推动实现项目目标的过程。",
+          "Python is a dynamically typed programming language.": "Python 是一门动态类型编程语言。",
+          "React is an open source JavaScript library used for designing user interfaces.": "React 是一个用于构建用户界面的开源 JavaScript 库。",
+          "React Native is a JavaScript mobile framework developed by Facebook.": "React Native 是 Facebook 开发的 JavaScript 移动应用框架。",
+          "Scala is an object-oriented programming language.": "Scala 是一门面向对象编程语言。",
+          "Automate your code review with style, quality, security, and test‑coverage checks when you need them.": "按需通过代码风格、质量、安全和测试覆盖率检查，让代码审查自动化。",
         });
     },
     5: function (module, exports, __require) {
@@ -2437,6 +2492,13 @@
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2}), (\\d{4}), (\\d{1,2}):(\\d{2}) GMT([+-]\\d+)$'), (m, mon, day, year, hh, mm, tz) => formatFullDate(MONTHS[mon], day, year) + ' ' + hh + ':' + mm + ' GMT' + tz],
           [new RegExp('^' + MONTH_RE + ' (\\d{1,2})\\s*[-–]\\s*' + MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, m1, d1, m2, d2, y) => y + '年' + MONTHS[m1] + '月' + parseInt(d1, 10) + '日 – ' + MONTHS[m2] + '月' + parseInt(d2, 10) + '日'],
           [new RegExp('^' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, mon, day, y) => formatFullDate(FULL_MONTHS[mon], day, y)],
+          [new RegExp('^(\\d{1,2}) ' + MONTH_RE + ' (\\d{4})$'), (m, day, mon, y) => formatFullDate(MONTHS[mon], day, y)],
+          [new RegExp('^(\\d{1,2}) ' + MONTH_RE + ' (\\d{1,2}):(\\d{2})$'), (m, day, mon, hh, mm) => MONTHS[mon] + '月' + parseInt(day, 10) + '日 ' + hh.padStart(2, '0') + ':' + mm],
+          [/^Sponsor (@?[\w.-]+(?:\/[\w.-]+)?)$/, '赞助 $1'],
+          [/^(.+?), type \/ to search$/, '$1，输入 / 搜索'],
+          [/^([\d,.]+)\s+stars today$/i, '今日 $1 星标'],
+          [/^([\d,.]+)\s+stars this week$/i, '本周 $1 星标'],
+          [/^([\d,.]+)\s+stars this month$/i, '本月 $1 星标'],
           [new RegExp('^' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})\\s*[-–]\\s*' + FULL_MONTH_RE + ' (\\d{1,2}), (\\d{4})$'), (m, m1, d1, y1, m2, d2, y2) => formatFullDate(FULL_MONTHS[m1], d1, y1) + ' – ' + formatFullDate(FULL_MONTHS[m2], d2, y2)],
           [/^Commit ([0-9a-f]{7,40})$/i, '提交 $1'],
           [/^Welcome to the (.+) wiki!$/i, (m, name) => '欢迎来到 ' + name + ' 的 Wiki！'],
@@ -2656,6 +2718,27 @@
           return false;
         }
 
+        // 快捷键提示中的 Type（如 “Type g p …”）后面紧跟 <kbd> 按键，应译为“按”而不是“类型”
+        function hasKeycapSibling(node) {
+          let sib = node.nextSibling;
+          for (let i = 0; sib && i < 3; i++, sib = sib.nextSibling) {
+            if (sib.nodeType === 1) {
+              if (sib.tagName === 'KBD' || (sib.querySelector && sib.querySelector('kbd'))) return true;
+              const text = (sib.textContent || '').trim();
+              if (text && !/^[A-Za-z0-9]$/.test(text)) return false;
+            } else if (sib.nodeType === 3 && /\S/.test(sib.nodeValue || '')) {
+              return false;
+            }
+          }
+          return false;
+        }
+
+        // “On main, …” 这类断句中 On 后面紧跟分支名，应译为“在”而不是“开启”
+        function isOnBranchContext(node) {
+          const next = node.nextSibling;
+          return !!(next && next.nodeType === 3 && /^[\w./-]+,\s/.test(next.nodeValue || ''));
+        }
+
         function translateTextNode(node) {
           if (!node || node.nodeType !== 3) return;
           const current = node.nodeValue;
@@ -2673,8 +2756,13 @@
           if (!core) return;
 
           let zh = translateCore(core);
+          if (core.toLowerCase() === 'type') {
+            if (isSearchTriggerContext(node)) zh = '输入';
+            else if (hasKeycapSibling(node)) zh = '按';
+          } else if (core === 'On' && isOnBranchContext(node)) {
+            zh = '在';
+          }
           if (zh === null || zh === core) return;
-          if (core.toLowerCase() === 'type' && isSearchTriggerContext(node)) zh = '输入';
 
           const next = leading + zh + trailing;
           if (next === current) return;
