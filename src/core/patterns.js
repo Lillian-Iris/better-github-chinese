@@ -80,7 +80,7 @@ function createPatterns(translateCore) {
     [/^([\d,]+)\s+files?\s+changed$/i, '$1 个文件已更改'],
     [/^([\d,]+)\s+changed\s+files?$/i, '$1 个文件已更改'],
     [/^([\d,.]+)([kMB]?)\s+stars?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个星标')],
-    [/^([\d,.]+)([kMB]?)\s+forks?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个复刻')],
+    [/^([\d,.]+)([kMB]?)\s+forks?$/i, (m, n, s) => formatCountPhrase(n, s, '', '个 Fork')],
     [/^([\d,.]+)([kMB]?)\s+watching$/i, (m, n, s) => formatCountPhrase(n, s, '', '人关注')],
     [/^([\d,.]+)([kMB]?)\s+followers?$/i, (m, n, s) => formatCountPhrase(n, s, '', '位关注者')],
     [/^([\d,.]+)([kMB]?)\s+following$/i, (m, n, s) => formatCountPhrase(n, s, '', '人正在关注')],
