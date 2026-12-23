@@ -20,6 +20,8 @@
 
 安装后自动运行，无需手动操作。刷新 GitHub 页面即可看到中文界面。
 
+- 脚本元数据包含 `@downloadURL` 与 `@updateURL`，Tampermonkey 会从本仓库 `main` 分支的 Raw 地址检查更新。
+
 - 修改词条后需要重新构建（见下文“开发与构建”）并刷新页面。
 - 调试日志：将 `src/config.js` 中的 `const DEBUG = false` 改为 `true`，重新构建后在浏览器控制台查看替换记录。
 - 不翻译指定区域：在容器元素上添加 `data-zh-skip`、`translate="no"` 或 `class="notranslate"`。

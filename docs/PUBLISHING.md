@@ -22,22 +22,22 @@ git log --oneline
 ```bash
 git remote add origin git@github.com:<OWNER>/<REPO>.git
 git push -u origin main
-git push origin v1.0.0
+git push origin v1.0.1
 ```
 
-## 3. 更新脚本元数据（推荐）
+## 3. 脚本元数据
 
-当前 `@namespace` 为仓库创建前的通用标识，未写入 `@updateURL` / `@downloadURL`。发布到公开仓库后，建议在 `src/header.js` 中统一更新为实际地址：
+`src/header.js` 中的元数据已指向实际仓库地址，支持从 GitHub Raw 自动检查更新：
 
 ```js
-// @namespace    https://github.com/<OWNER>/<REPO>
-// @homepageURL  https://github.com/<OWNER>/<REPO>
-// @supportURL   https://github.com/<OWNER>/<REPO>/issues
-// @downloadURL  https://raw.githubusercontent.com/<OWNER>/<REPO>/main/better-github-chinese.user.js
-// @updateURL    https://raw.githubusercontent.com/<OWNER>/<REPO>/main/better-github-chinese.user.js
+// @namespace    https://github.com/Lillian-Iris/better-github-chinese
+// @homepageURL  https://github.com/Lillian-Iris/better-github-chinese
+// @supportURL   https://github.com/Lillian-Iris/better-github-chinese/issues
+// @downloadURL  https://raw.githubusercontent.com/Lillian-Iris/better-github-chinese/main/better-github-chinese.user.js
+// @updateURL    https://raw.githubusercontent.com/Lillian-Iris/better-github-chinese/main/better-github-chinese.user.js
 ```
 
-修改后运行 `npm run build && npm test`，提交并推送，再同步更新 README。
+每次发布新版本后需确认上述 URL 仍指向 `main` 分支的最新构建产物。
 
 ## 4. GitHub 仓库设置建议
 
@@ -51,9 +51,9 @@ git push origin v1.0.0
 ## 5. 创建 Release
 
 1. 打开 Releases → Draft a new release。
-2. 选择标签 `v1.0.0`（若尚未推送标签则新建）。
-3. 标题：`v1.0.0`。
-4. 正文：复制 `CHANGELOG.md` 中 `[1.0.0]` 段落。
+2. 选择标签 `v1.0.1`（若尚未推送标签则新建）。
+3. 标题：`v1.0.1`。
+4. 正文：复制 `CHANGELOG.md` 中 `[1.0.1]` 段落。
 5. 可附加构建好的 `better-github-chinese.user.js` 作为 Release Asset，方便离线安装。
 
 ## 6. 发布前检查
@@ -63,7 +63,7 @@ git push origin v1.0.0
 - [ ] 在全新浏览器配置中通过 Raw 地址成功安装并运行
 - [ ] README、CHANGELOG、LICENSE、THIRD_PARTY_NOTICES 可正常显示
 - [ ] 已确认 GPL-3.0 署名与许可证完整
-- [ ] 发布标签与 `package.json`、`src/header.js`、构建产物 `@version` 均为 `1.0.0`
+- [ ] 发布标签与 `package.json`、`src/header.js`、构建产物 `@version` 均为 `1.0.1`
 
 ## 7. 后续版本
 

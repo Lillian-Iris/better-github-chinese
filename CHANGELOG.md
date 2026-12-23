@@ -4,6 +4,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+
+- 修正设置页词库优先级：在设置页与仓库“安全与质量”页面中，页面级词库（`SETTINGS_OVERRIDES` / `SETTINGS_PAGE_EXTRA` / `SETTINGS_COMMON` / `SETTINGS_PUBLIC`）优先于通用词典，与设计说明一致。
+
+### Changed
+
+- 补充脚本元数据 `@homepageURL`、`@supportURL`、`@downloadURL`、`@updateURL`，并将 `@namespace` 更新为仓库地址，支持从 GitHub Raw 自动检查更新。
+- `@author` 署名更新为 `Lillian-Iris`。
+
 ## [1.0.0] - 2026-12-23
 
 首个公开发布版本，仅包含汉化主脚本；采集器已拆分到独立仓库。

@@ -12,12 +12,12 @@ const { createPatterns } = require('./patterns');
 let PATTERNS = [];
 
   function translateCore(text) {
-    const direct = EXACT.get(text);
-    if (direct !== undefined) return direct;
-
-    // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典没有的文案）
+    // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典）
     const contextual = lookupSettingsTranslation(text);
     if (contextual !== null && contextual !== text) return contextual;
+
+    const direct = EXACT.get(text);
+    if (direct !== undefined) return direct;
 
     const lower = LOWER.get(text.toLowerCase());
     if (lower !== undefined) return lower;

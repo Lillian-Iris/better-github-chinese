@@ -1,10 +1,14 @@
 // ==UserScript==
 // @name         更好的 GitHub 汉化
-// @namespace    better-github-chinese
-// @version      1.0.0
+// @namespace    https://github.com/Lillian-Iris/better-github-chinese
+// @version      1.0.1
 // @description  更好的 GitHub 汉化：将 GitHub 网页端界面文本动态替换为简体中文；含全部设置页与仓库安全与质量页的页面词库，不翻译代码、文件名、用户名等用户内容。
-// @author       WorkBuddy
+// @author       Lillian-Iris
 // @license      GPL-3.0-only
+// @homepageURL  https://github.com/Lillian-Iris/better-github-chinese
+// @supportURL   https://github.com/Lillian-Iris/better-github-chinese/issues
+// @downloadURL  https://raw.githubusercontent.com/Lillian-Iris/better-github-chinese/main/better-github-chinese.user.js
+// @updateURL    https://raw.githubusercontent.com/Lillian-Iris/better-github-chinese/main/better-github-chinese.user.js
 // @copyright    页面词典数据：2016-2021 楼教主；2021-2026 沙漠之子（maboloshi/github-chinese）
 // @match        https://github.com/*
 // @match        https://gist.github.com/*
@@ -123,12 +127,12 @@
       let PATTERNS = [];
 
         function translateCore(text) {
-          const direct = EXACT.get(text);
-          if (direct !== undefined) return direct;
-
-          // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典没有的文案）
+          // 设置页优先使用对应页面的完整词库（上下文更准确，也能覆盖通用词典）
           const contextual = lookupSettingsTranslation(text);
           if (contextual !== null && contextual !== text) return contextual;
+
+          const direct = EXACT.get(text);
+          if (direct !== undefined) return direct;
 
           const lower = LOWER.get(text.toLowerCase());
           if (lower !== undefined) return lower;
