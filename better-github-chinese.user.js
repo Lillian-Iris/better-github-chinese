@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         更好的 GitHub 汉化
 // @namespace    https://github.com/Lillian-Iris/better-github-chinese
-// @version      1.1.0
+// @version      1.1.1
 // @description  更好的 GitHub 汉化：将 GitHub 网页端界面文本动态替换为简体中文；含全部设置页与仓库安全与质量页的页面词库，不翻译代码、文件名、用户名等用户内容。
 // @author       Lillian-Iris
 // @license      GPL-3.0-only
@@ -2266,6 +2266,74 @@
           "You're not receiving notifications from this thread.": "你没有接收此讨论串的通知。",
           "You’re not receiving notifications from this thread.": "你没有接收此讨论串的通知。",
 
+          // ---------- 议题/PR 提示、比较页、视图与 Actions 等界面文案 ----------
+          "Adding": "添加",
+          "Filter labels": "筛选标签",
+          "There are no matching discussions.": "没有匹配的讨论。",
+          "You can open a": "你可以打开一个",
+          "to ask questions about this repository or get help.": "来就这个仓库提问或获取帮助。",
+          "will show everything without a label.": "将显示所有没有标签的内容。",
+          "👋 Want to contribute to": "👋 想为",
+          "If you have a bug or an idea, read the": "如果你有 bug 或想法，请先阅读",
+          "before opening an issue.": "再创建议题。",
+          "Ears burning? Get @": "耳朵发烫？获取 @",
+          "mentions with": "提及，使用",
+          "to see everything that’s not assigned.": "查看所有未指派的内容。",
+          "to see everything that's not assigned.": "查看所有未指派的内容。",
+          "We’ve streamlined the timeline to focus on conversation and key updates. View and filter the full issue history in the Activity panel.": "我们精简了时间线，使其聚焦于对话和关键更新。你可以在“活动”面板中查看和筛选完整的议题历史记录。",
+          "We've streamlined the timeline to focus on conversation and key updates. View and filter the full issue history in the Activity panel.": "我们精简了时间线，使其聚焦于对话和关键更新。你可以在“活动”面板中查看和筛选完整的议题历史记录。",
+          "new Comment": "新评论",
+          "Last edited by": "最后编辑者",
+          "mentioned this": "提及了此",
+          "Issues mentioned": "提及的议题",
+          "Mix and match filters to narrow down what you’re looking for.": "组合使用筛选条件，缩小你要查找的范围。",
+          "Mix and match filters to narrow down what you're looking for.": "组合使用筛选条件，缩小你要查找的范围。",
+          "Able to merge.": "可以合并。",
+          "These branches can be automatically merged.": "这些分支可以自动合并。",
+          "Comparing changes": "比较更改",
+          "compare across forks": "跨 Fork 比较",
+          "Compare Stats": "比较统计",
+          "Copy the full SHA": "复制完整 SHA",
+          "base repository:": "基础仓库：",
+          "head repository:": "头仓库：",
+          "authored and": "编写并",
+          "Choose two branches to see what’s changed or to start a new pull request. If you need to, you can also": "选择两个分支以查看更改，或创建新的拉取请求。如有需要，你还可以",
+          "Choose two branches to see what's changed or to start a new pull request. If you need to, you can also": "选择两个分支以查看更改，或创建新的拉取请求。如有需要，你还可以",
+          "Discuss and review the changes in this comparison with others.": "在比较中与他人讨论并审查这些更改。",
+          "Learn about pull requests": "了解拉取请求",
+          "learn more about diff comparisons": "详细了解差异比较",
+          "Load more commits": "加载更多提交",
+          "Loading pull requests": "正在加载拉取请求",
+          "Loading pull requests display density": "正在加载拉取请求显示密度",
+          "In progress": "进行中",
+          "Running workflow": "正在运行工作流",
+          "Workflow dispatch": "工作流调度",
+          "Workflow inputs": "工作流输入",
+          "Workflow run was successfully requested.": "已成功请求工作流运行。",
+          "Use workflow from": "使用工作流，来源",
+          "Release notes in Markdown": "Markdown 格式的发行说明",
+          "currently running:": "当前正在运行：",
+          "queued:": "排队中：",
+          "Create a milestone": "创建里程碑",
+          "New milestone": "新建里程碑",
+          "You haven’t created any Milestones.": "你还没有创建任何里程碑。",
+          "You haven't created any Milestones.": "你还没有创建任何里程碑。",
+          "Use Milestones to create collections of Issues and Pull Requests for a particular release or project.": "使用里程碑为特定发行版或项目汇集议题与拉取请求。",
+          "Create a private view": "创建私有视图",
+          "Create a shared view": "创建共享视图",
+          "New view": "新建视图",
+          "No private views yet": "还没有私有视图",
+          "No shared views yet": "还没有共享视图",
+          "Shared": "共享",
+          "for everyone in this repository.": "对此仓库中的所有人可见。",
+          "to track your work.": "跟踪你的工作。",
+          "List view": "列表视图",
+          "New label": "新建标签",
+          "Label actions": "标签操作",
+          "More label actions": "更多标签操作",
+          "Search all labels": "搜索所有标签",
+          "Select:": "选择：",
+
         });
     },
     5: function (module, exports, __require) {
@@ -2666,6 +2734,12 @@
           [/^completed successfully: Run (\d+) of (.+)$/i, '已成功完成：工作流运行 $1（$2）'],
           [/^skipped: Run (\d+) of (.+)$/i, '已跳过：工作流运行 $1（$2）'],
           [/^requires action with the application: Run (\d+) of (.+)$/i, '需要应用操作：工作流运行 $1（$2）'],
+          [/^currently running: Run (\d+) of (.+?)\. (.+)$/i, (m, n, workflow, title) => '当前正在运行：工作流运行 ' + n + '（' + workflow + '）· ' + title],
+          [/^queued: Run (\d+) of (.+?)\.$/i, (m, n, workflow) => '排队中：工作流运行 ' + n + '（' + workflow + '）'],
+          [/^Workflow runs for (.+?) results$/, '$1 的工作流运行结果'],
+          [/^Workflow runs for (.+)$/, '$1 的工作流运行'],
+          [/^Use workflow from: (.+)$/, '使用工作流，来源：$1'],
+          [/^Fork your own copy of (.+)$/, '将 $1 Fork 到你自己的账户'],
 
           // 搜索 / Explore / PR / 用户提示
           [new RegExp('^(.+?) Search Results · (.+)$'), (m, type, query) => localizeSearchType(type) + '搜索结果 · ' + query],
@@ -2939,6 +3013,16 @@
           '.p-note', '.user-profile-bio', '.user-status-message',
           // 用户自定义标签 / 主题
           '.IssueLabel', '.topic-tag',
+          // 标签页中的标签名、描述与议题状态名
+          '[class*="labelRowTitleLabel"]', '[class*="labelRowDescriptionItemDescription"]',
+          '[data-testid="header-state"]',
+          '[aria-label$="More information available below."]',
+          // 讨论分类名称与分类说明
+          'a[href*="/discussions/categories/"]', 'h2#discussions-list',
+          '#discussions-list ~ .Subhead-description',
+          // 搜索 / 筛选输入框里的查询词（如 is:issue、category:"..."）
+          '.styled-input-content', '.QueryBuilder-StyledInputContent',
+          '[data-type="filter-expression"]',
           // ----- GitHub 新版 React / Primer 界面（类名带 CSS Modules 哈希，用包含匹配） -----
           'p[class*="description__"]', '[class*="websiteLink"]',
           '[class*="RefSelectorText"]', '[class*="IssueLabelToken"]', '[class*="IssueTypeToken"]',

@@ -145,6 +145,12 @@ function createPatterns(translateCore) {
     [/^completed successfully: Run (\d+) of (.+)$/i, '已成功完成：工作流运行 $1（$2）'],
     [/^skipped: Run (\d+) of (.+)$/i, '已跳过：工作流运行 $1（$2）'],
     [/^requires action with the application: Run (\d+) of (.+)$/i, '需要应用操作：工作流运行 $1（$2）'],
+    [/^currently running: Run (\d+) of (.+?)\. (.+)$/i, (m, n, workflow, title) => '当前正在运行：工作流运行 ' + n + '（' + workflow + '）· ' + title],
+    [/^queued: Run (\d+) of (.+?)\.$/i, (m, n, workflow) => '排队中：工作流运行 ' + n + '（' + workflow + '）'],
+    [/^Workflow runs for (.+?) results$/, '$1 的工作流运行结果'],
+    [/^Workflow runs for (.+)$/, '$1 的工作流运行'],
+    [/^Use workflow from: (.+)$/, '使用工作流，来源：$1'],
+    [/^Fork your own copy of (.+)$/, '将 $1 Fork 到你自己的账户'],
 
     // 搜索 / Explore / PR / 用户提示
     [new RegExp('^(.+?) Search Results · (.+)$'), (m, type, query) => localizeSearchType(type) + '搜索结果 · ' + query],

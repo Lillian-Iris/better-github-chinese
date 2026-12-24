@@ -32,6 +32,16 @@ const { RESERVED_ROOTS } = require('../core/settings');
     '.p-note', '.user-profile-bio', '.user-status-message',
     // 用户自定义标签 / 主题
     '.IssueLabel', '.topic-tag',
+    // 标签页中的标签名、描述与议题状态名
+    '[class*="labelRowTitleLabel"]', '[class*="labelRowDescriptionItemDescription"]',
+    '[data-testid="header-state"]',
+    '[aria-label$="More information available below."]',
+    // 讨论分类名称与分类说明
+    'a[href*="/discussions/categories/"]', 'h2#discussions-list',
+    '#discussions-list ~ .Subhead-description',
+    // 搜索 / 筛选输入框里的查询词（如 is:issue、category:"..."）
+    '.styled-input-content', '.QueryBuilder-StyledInputContent',
+    '[data-type="filter-expression"]',
     // ----- GitHub 新版 React / Primer 界面（类名带 CSS Modules 哈希，用包含匹配） -----
     'p[class*="description__"]', '[class*="websiteLink"]',
     '[class*="RefSelectorText"]', '[class*="IssueLabelToken"]', '[class*="IssueTypeToken"]',
