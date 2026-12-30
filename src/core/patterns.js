@@ -56,16 +56,17 @@
     else value = num * 1e9;
     const trim = (n) => String(Number(n.toFixed(2)));
     let out;
-    if (value >= 1e8) out = trim(value / 1e8) + ' 亿';
-    else if (value >= 1e4) out = trim(value / 1e4) + ' 万';
+    if (value >= 1e9) out = trim(value / 1e9) + 'B';
+    else if (value >= 1e6) out = trim(value / 1e6) + 'M';
+    else if (value >= 1e3) out = trim(value / 1e3) + 'K';
     else out = trim(value);
     return out + (plus || '');
   }
 
   function formatCountPhrase(numText, suffix, plus, measure) {
     const formatted = suffix ? formatCompactNumber(numText, suffix, plus) : numText + (plus || '');
-    // 中文单位（万/亿）后直接接量词，阿拉伯数字后保留一个空格
-    return /[\u4e00-\u9fff]$/.test(formatted) ? formatted + measure : formatted + ' ' + measure;
+    // 紧凑单位（K/M/B）或阿拉伯数字后保留一个空格再接量词
+    return formatted + ' ' + measure;
   }
 
 function createPatterns(translateCore) {
@@ -278,7 +279,7 @@ function createPatterns(translateCore) {
     [/^Learn more about (.+?) \(opens in a new tab\)$/, (m, rest) => localizeWithPrefix('详细了解', rest) + '（在新标签页中打开）'],
     [/^Learn more about (.+)$/, (m, rest) => localizeWithPrefix('详细了解', rest)],
     [/^You own (.+) and are not a member of any organizations?\.?$/, (m, repo) => '你拥有 ' + repo + '，且不属于任何组织。'],
-    [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1：$2']
+    [/^([A-Za-z][A-Za-z0-9+#. -]{0,24}): (\d+(?:\.\d+)?%)$/, '$1 语言：$2']
   ];
 
   return PATTERNS;

@@ -54,7 +54,10 @@ const { RESERVED_ROOTS } = require('../core/settings');
     // 新版议题 / PR 列表标题、Actions 工作流名与运行标题
     'a[data-testid="issue-listitem-title-link"]', 'a[data-testid="listitem-title-link"]',
     '[data-listview-item-title-container="true"]', '[class*="authorHoverableLink"]',
-    'a[href*="/actions/workflows/"]', 'a[href*="/actions/runs/"]'
+    'a[href*="/actions/workflows/"]', 'a[href*="/actions/runs/"]',
+    // 仓库侧栏的贡献者、提交作者头像与最新提交信息（用户内容）
+    '[class*="SidebarContributors"]', '[class*="AuthorAvatar"]',
+    'a.Link--secondary[href*="/commit/"]'
   ].join(',');
 
   // 面包屑里既有界面标题（Settings / Notifications / Explore），也有用户名和仓库名。

@@ -41,7 +41,7 @@ git push origin v1.0.0
 
 ## 4. GitHub 仓库设置建议
 
-- Description：`将 GitHub 网页端界面动态汉化为简体中文的 Tampermonkey 用户脚本。`
+- Description：`更好的 GitHub 汉化 —— 界面覆盖更全、错译更少的 GitHub / Gist 简体中文油猴脚本。2,000+ 常用词条 + 123 类页面词库，连设置页、安全页也翻到位；只翻界面文案，不碰代码、文件名和用户名，纯前端运行、不上传数据。`
 - Topics：`github`、`userscript`、`tampermonkey`、`chinese`、`localization`、`greasemonkey`
 - 开启 Issues、Discussions（可选）、Private vulnerability reporting（Security 页面）
 - 开启 Dependabot alerts（可选；本项目无 npm 依赖）

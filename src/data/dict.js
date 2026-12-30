@@ -1139,7 +1139,8 @@ module.exports = Object.freeze({
     // ---------- 仓库设置页（常规 / 功能 / 归档 / 删除等） ----------
     "Agents": "智能体",
     "Collaborators": "协作者",
-    "Webhooks": "Webhook",
+    "Webhook": "Web 钩子",
+    "Webhooks": "Web 钩子",
     "Planning": "计划",
     "Deploy keys": "部署密钥",
     "Collaborators and teams": "协作者和团队",
@@ -2146,5 +2147,10 @@ module.exports = Object.freeze({
     "More label actions": "更多标签操作",
     "Search all labels": "搜索所有标签",
     "Select:": "选择：",
+
+    // ---------- Copilot Agents 建议任务 ----------
+    "Fix a bug": "修复缺陷",
+    "Get help diagnosing and fixing an error": "帮助诊断并修复错误",
+    "Understand the codebase and where to start": "了解代码库并找到入手之处",
 
   });

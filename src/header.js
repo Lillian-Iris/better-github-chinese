@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         更好的 GitHub 汉化
 // @namespace    https://github.com/Lillian-Iris/better-github-chinese
-// @version      1.1.1
-// @description  更好的 GitHub 汉化：将 GitHub 网页端界面文本动态替换为简体中文；含全部设置页与仓库安全与质量页的页面词库，不翻译代码、文件名、用户名等用户内容。
+// @version      1.1.2
+// @description  更好的 GitHub 汉化 —— 界面覆盖更全、错译更少的 GitHub / Gist 简体中文油猴脚本。2,000+ 常用词条 + 123 类页面词库，连设置页、安全页也翻到位；只翻界面文案，不碰代码、文件名和用户名，纯前端运行、不上传数据。
 // @author       Lillian-Iris
 // @license      GPL-3.0-only
 // @homepageURL  https://github.com/Lillian-Iris/better-github-chinese

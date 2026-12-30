@@ -4,6 +4,24 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.2] - 2026-12-30
+
+补全 Agents 页面与语言占比等遗漏文案，并收紧用户内容跳过规则。
+
+### Added
+
+- 通用词典新增 Copilot Agents 建议任务文案：`Fix a bug`、`Get help diagnosing and fixing an error`、`Understand the codebase and where to start`。
+
+### Changed
+
+- `Webhook` / `Webhooks` 统一译为“Web 钩子”；`Fork` 按既有约定保留英文。
+- 星标、Fork、关注者、搜索结果等紧凑计数改用 `K` / `M` / `B` 单位，不再换算为“万 / 亿”。
+
+### Fixed
+
+- 语言占比的无障碍文案补上“语言”二字，如 `JavaScript: 100%` → `JavaScript 语言：100%`。
+- 仓库侧栏的贡献者用户名、提交作者头像与最新提交信息链接改为跳过，不再误翻用户内容；采集器同步跳过这些区域。
+
 ## [1.1.1] - 2026-12-24
 
 基于最新一轮页面文案审计的补丁版本，补齐界面文案并减少用户内容误翻。
